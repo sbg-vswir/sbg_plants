@@ -1,7 +1,8 @@
 CREATE TYPE vswir_plants."CAMPAIGN_name" AS ENUM (
     'East River 2018',
     'Colorado Headwaters Ecological Spectroscopy Study',
-    'SHIFT'
+    'SHIFT',
+    'NEON'
 );
 
 
@@ -13,8 +14,7 @@ CREATE TYPE vswir_plants."ELEVATION_source" AS ENUM (
 
 CREATE TYPE vswir_plants."EXTRACTION_method" AS ENUM (
    'internal centroids',
-   'full intersection',
-   'buffer'
+   'full intersection'
 ); 
 
 CREATE TYPE vswir_plants."VEG_or_cover_type" AS ENUM (
@@ -66,16 +66,17 @@ CREATE TYPE vswir_plants."VEGETATION_type" AS ENUM (
 ); 
 
 CREATE TYPE vswir_plants."DELINEATION_method" AS ENUM (
-    'posthoc',
+    'posthoc adjusted',
     'radius buffer',
-    'in field'
+    'in field',
+    'pixel delineated'
 ); 
 
 CREATE TYPE vswir_plants."CLOUD_conditions" AS ENUM (
-    'over 33%',
-    '10 to 33%',
     'less than 10%',
-    'not recorded'
+    'not recorded',
+    '10 to 50%',
+    'over 50%'
 ); 
 
 CREATE TYPE vswir_plants."CLOUD_type" AS ENUM (
