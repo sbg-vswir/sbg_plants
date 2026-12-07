@@ -115,7 +115,8 @@ CREATE TYPE vswir_plants."FRACTIONAL_class" AS ENUM (
     'flowers',
     'seeds',
     'rock',
-    'not recorded'
+    'not recorded',
+    'pv stems'
 );
 
 CREATE TYPE vswir_plants."SUBPLOT_cover_method" AS ENUM (
@@ -194,7 +195,15 @@ CREATE TYPE vswir_plants."Trait" AS ENUM (
     'aluminum',
     'sodium',
     'd13C',
-    'carbon'
+    'carbon',
+    'chl a',
+    'chl b',
+    'carotenoids',
+    'd15N',
+    'cn ratio',
+    'cellulose',
+    'lignin',
+    'dry mass fraction'
 );
 
 CREATE TYPE vswir_plants."Trait_method" AS ENUM (
@@ -212,7 +221,8 @@ CREATE TYPE vswir_plants."Trait_units" AS ENUM (
     'grams dry mass per g m2',
     'concentration in percent dry mass',
     'concentration in ppm',
-    'permil'
+    'permil',
+    'mg g-1'
 );
 
 CREATE TYPE vswir_plants."CANOPY_position" AS ENUM (
