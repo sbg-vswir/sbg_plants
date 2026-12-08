@@ -30,6 +30,13 @@ BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "20"))
 #   3. Add its entry to pixel_output/promotion/promote.py PRODUCT_REGISTRY.
 #   4. Add its entry to the frontend ALGORITHM_REGISTRY in DataProductsPage.
 # ---------------------------------------------------------------------------
+# Which schema the pixels are read from. Staged pixels can be processed before
+# their ingestion batch is promoted; output always lands in staging either way.
+DB_SCHEMAS = {
+    "production": "vswir_plants",
+    "staging":    "vswir_plants_staging",
+}
+
 ALGORITHM_REGISTRY = {
     "isofit": {
         "job_queue":       os.environ["BATCH_JOB_QUEUE"],
@@ -72,7 +79,7 @@ def get_connection():
         conn.close()
 
 
-def fetch_pixel_metadata(pixel_ranges: dict) -> dict:
+def fetch_pixel_metadata(pixel_ranges: dict, db_schema: str = "vswir_plants") -> dict:
     """
     Query pixels using BETWEEN clauses — one per [start, end] range pair.
     pixel_ranges: { "campaign|sensor|sensor_date": [[start, end], ...], ... }
@@ -92,7 +99,7 @@ def fetch_pixel_metadata(pixel_ranges: dict) -> dict:
 
     sql = f"""
         SELECT pixel_id, campaign_name, sensor_name, sensor_date::text AS sensor_date, granule_id
-        FROM vswir_plants.extracted_spectra_view
+        FROM {db_schema}.extracted_spectra_view
         WHERE {where_parts}
     """
 
@@ -118,6 +125,7 @@ def submit_job(
     sensor_date: str,
     granule_id: str,
     algo_config: dict,
+    schema: str = "production",
 ) -> str:
     job_id = str(uuid.uuid4())
     dynamodb.put_item(
@@ -134,6 +142,7 @@ def submit_job(
             "sensor_name":   {"S": sensor_name},
             "sensor_date":   {"S": sensor_date},
             "granule_id":    {"S": granule_id},
+            "schema":        {"S": schema},
             "created_at":    {"S": datetime.now(timezone.utc).isoformat()},
         }
     )
@@ -149,6 +158,7 @@ def submit_job(
                     {"name": "SENSOR_NAME",    "value": sensor_name},
                     {"name": "SENSOR_DATE",    "value": sensor_date},
                     {"name": "JOB_ID",         "value": job_id},
+                    {"name": "DB_SCHEMA",      "value": DB_SCHEMAS[schema]},
                 ]
             }
         )
@@ -200,12 +210,16 @@ def lambda_handler(event, context):
         return {"statusCode": 400, "body": json.dumps({"error": f"unknown algorithm '{algorithm}' — valid options: {list(ALGORITHM_REGISTRY)}"})}
     algo_config = ALGORITHM_REGISTRY[algorithm]
 
+    schema = body.get("schema", "production")
+    if schema not in DB_SCHEMAS:
+        return {"statusCode": 400, "body": json.dumps({"error": f"invalid schema '{schema}' — must be one of {list(DB_SCHEMAS)}"})}
+
     pixel_ranges = body.get("pixel_ranges")
     if not pixel_ranges or not isinstance(pixel_ranges, dict):
         return {"statusCode": 400, "body": json.dumps({"error": "missing or invalid pixel_ranges — expected { 'campaign|sensor|sensor_date': [[start, end], ...] }"})}
 
     logger.info(
-        f"request from {submitted_by} — {len(pixel_ranges)} sensor key(s), "
+        f"request from {submitted_by} ({schema}) — {len(pixel_ranges)} sensor key(s), "
         f"{sum(len(v) for v in pixel_ranges.values())} range(s)"
     )
 
@@ -223,13 +237,13 @@ def lambda_handler(event, context):
 
     # Query DB — group by (campaign, sensor, sensor_date, granule) using BETWEEN clauses
     try:
-        grouped = fetch_pixel_metadata(pixel_ranges)
+        grouped = fetch_pixel_metadata(pixel_ranges, DB_SCHEMAS[schema])
     except Exception as e:
         logger.error(f"DB query failed: {e}")
         return {"statusCode": 500, "body": json.dumps({"error": "database error", "detail": str(e)})}
 
     if not grouped:
-        return {"statusCode": 400, "body": json.dumps({"error": "no pixels found for the provided ranges"})}
+        return {"statusCode": 400, "body": json.dumps({"error": f"no pixels found in {schema} for the provided ranges"})}
 
     logger.info(
         f"DB query returned {sum(len(v) for v in grouped.values())} pixels "
@@ -249,6 +263,7 @@ def lambda_handler(event, context):
             "algorithm":     {"S": algorithm},
             "status":        {"S": "submitted"},
             "submitted_by":  {"S": submitted_by},
+            "schema":        {"S": schema},
             "created_at":    {"S": created_at},
         }
     )
@@ -266,6 +281,7 @@ def lambda_handler(event, context):
                 sensor_date=sensor_date,
                 granule_id=granule_id,
                 algo_config=algo_config,
+                schema=schema,
             )
             job_ids.append(job_id)
             batch_index += 1

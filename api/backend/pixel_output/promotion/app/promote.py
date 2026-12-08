@@ -32,9 +32,9 @@ PRODUCT_REGISTRY: dict[str, dict] = {
         "label":          "ISOFIT Reflectance",
         "staging":        "vswir_plants_staging.output_pixel_rfl",
         "production":     "vswir_plants.output_pixel_rfl",
-        "columns":        ["pixel_id", "reflectance"],
-        "array_cols":     {"reflectance"},
-        "conflict_update": ["reflectance"],
+        "columns":        ["pixel_id", "reflectance", "uncertainty_ref"],
+        "array_cols":     {"reflectance", "uncertainty_ref"},
+        "conflict_update": ["reflectance", "uncertainty_ref"],
     },
     # Future example — uncomment and fill when fractional cover is implemented:
     # "fractional_cover": {
@@ -113,6 +113,21 @@ def _promote_product(conn, cfg: dict, job_id: str, child_job_ids: list[str]) -> 
     if not rows:
         logger.info("No staging rows found for job=%s %s — nothing to promote", job_id, staging)
         return 0
+
+    # Output for staged pixels (isofit run on an unpromoted ingestion batch) can only
+    # be promoted once those pixels are in production — the production FK needs them.
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT count(*) FROM unnest(%s::int[]) AS t(pixel_id) "
+            "WHERE NOT EXISTS (SELECT 1 FROM vswir_plants.extracted_spectra_view p WHERE p.pixel_id = t.pixel_id)",
+            ([r[0] for r in rows],),
+        )
+        missing = cur.fetchone()[0]
+    if missing:
+        raise ValueError(
+            f"{missing} of {len(rows)} pixels are not in production yet — "
+            "promote their ingestion batch first, then promote this job"
+        )
 
     logger.info("Promoting %d rows from %s → %s (job=%s)", len(rows), staging, production, job_id)
 

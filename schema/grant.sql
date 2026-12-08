@@ -2,6 +2,10 @@
 -- postgrest_user
 -- Read-only access to production and staging views served by the database API.
 -- ---------------------------------------------------------------------------
+-- The database API logs in as authenticator (db_user in terraform.tfvars) and
+-- inherits everything below through membership in postgrest_user.
+GRANT postgrest_user TO authenticator;
+
 GRANT USAGE ON SCHEMA vswir_plants         TO postgrest_user;
 GRANT USAGE ON SCHEMA vswir_plants_staging TO postgrest_user;
 
@@ -40,6 +44,10 @@ GRANT INSERT, UPDATE, SELECT
 
 -- Staging: isofit writes reflectance results here before promotion
 GRANT USAGE ON SCHEMA vswir_plants_staging TO isofit;
+
+-- Staging: isofit can also run on staged pixels (DB_SCHEMA=vswir_plants_staging)
+GRANT SELECT ON vswir_plants_staging.extracted_spectra_view  TO isofit;
+GRANT SELECT ON vswir_plants_staging.extracted_metadata_view TO isofit;
 GRANT INSERT, UPDATE, SELECT, DELETE
     ON vswir_plants_staging.output_pixel_rfl TO isofit;
 

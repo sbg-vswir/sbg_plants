@@ -45,9 +45,9 @@ resource "aws_iam_policy" "lambda_pixel_selection_policy" {
         Effect = "Allow"
         Action = ["batch:SubmitJob"]
         Resource = [
-          aws_batch_job_definition.worker.arn,
-          "arn:aws:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${aws_batch_job_definition.worker.name}",
-          aws_batch_job_queue.worker.arn
+          aws_batch_job_definition.worker_slim.arn,
+          "arn:aws:batch:${var.region}:${data.aws_caller_identity.current.account_id}:job-definition/${aws_batch_job_definition.worker_slim.name}",
+          aws_batch_job_queue.worker_slim.arn
         ]
       },
       {
@@ -99,8 +99,9 @@ resource "aws_lambda_function" "pixel_selection" {
 
   environment {
     variables = {
-      BATCH_JOB_QUEUE      = aws_batch_job_queue.worker.name
-      BATCH_JOB_DEFINITION = aws_batch_job_definition.worker.name
+      # Cut over to the slim worker (main_batch_slim.tf); the old worker resources stay until removed
+      BATCH_JOB_QUEUE      = aws_batch_job_queue.worker_slim.name
+      BATCH_JOB_DEFINITION = aws_batch_job_definition.worker_slim.name
       DYNAMODB_TABLE       = var.dynamodb_table_name
       DB_SECRET_ARN        = var.db_secret_arn
       BATCH_SIZE           = "20"

@@ -233,9 +233,10 @@ SELECT
 FROM vswir_plants.sensor_campaign sc;
 
 -- ── reflectance_view ──────────────────────────────────────────────────────────
--- output_pixel_rfl in staging holds pixel_ids from production-space (isofit
--- receives pixels directly from the production extracted_spectra_view).
--- The JOIN therefore goes to vswir_plants (production) for pixel/granule/plot.
+-- Staged isofit output. Its pixels can be production pixels or staged pixels
+-- (isofit can run on a batch before it is promoted; staged pixel ids come from
+-- the production sequence, so they never collide), so pixel/granule/plot are
+-- joined across both schemas.
 --
 -- DISTINCT ON (pixel_id) with ORDER BY job_id DESC means that when the same
 -- pixel has been processed by multiple jobs, only the most recent job's result
@@ -261,7 +262,11 @@ SELECT DISTINCT ON (opr.pixel_id)
     g.cloud_type,
     opr.reflectance
 FROM vswir_plants_staging.output_pixel_rfl opr
-JOIN vswir_plants.pixel p ON p.pixel_id = opr.pixel_id
-JOIN vswir_plants.granule g ON g.granule_id = p.granule_id
-JOIN vswir_plants.plot pl ON pl.plot_id = p.plot_id
+JOIN (
+    SELECT pixel_id, granule_id, plot_id, lon, lat, elevation FROM vswir_plants_staging.pixel
+    UNION ALL
+    SELECT pixel_id, granule_id, plot_id, lon, lat, elevation FROM vswir_plants.pixel
+) p ON p.pixel_id = opr.pixel_id
+JOIN vswir_plants_staging.all_granule g ON g.granule_id = p.granule_id
+JOIN vswir_plants_staging.all_plot pl ON pl.plot_id = p.plot_id
 ORDER BY opr.pixel_id, opr.job_id DESC;
