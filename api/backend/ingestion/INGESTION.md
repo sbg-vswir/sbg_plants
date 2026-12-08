@@ -153,9 +153,11 @@ intersection. Accepted geometry types are **Point** and **Polygon**.
     "site_id": "ID",
     "plot_method": "Plot",
     "granule_id": "ang20230601t180000",
-    "extraction_method": "Internal centroids",
-    "delineation_method": "In Field",
-    "shape_aligned_to_granule": true
+    "extraction_method": "internal centroids",
+    "delineation_method": "in Field",
+    "shape_aligned_to_granule": true,
+    "polygon_confidence": "high"
+
   }
 }
 ```
@@ -318,7 +320,7 @@ under different DOIs (e.g. a wetland team and a terrestrial team).
 campaign_name,doi,citation_text,role,sensor_name,plot_method,trait,trait_method,site_ids
 SHIFT,10.1234/shift,,campaign_overview,,,,,
 SHIFT,10.1234/aviris,,radiance_dataset,AVIRIS-NG,,,,
-SHIFT,10.1234/n-method,,trait_method,,,nitrogen,combustion,
+SHIFT,10.1234/n-method,,trait_method,,,nitrogen,chemical analysis,
 SHIFT,10.1234/wetland-plots,,plot_information,,,,,W01;W02;W03
 SHIFT,10.1234/terrestrial-plots,,plot_information,,,,,T01;T02;T03
 ```
@@ -427,7 +429,7 @@ single report — the pipeline does not stop at the first failing file.
 | Polygons topologically valid | Checked via Shapely. `make_valid` is attempted before failing |
 | Polygon area > 0 | Degenerate zero-area polygons rejected |
 | Required properties present | All required properties must be non-null |
-| Enum property values valid | `extraction_method`, `delineation_method`, `plot_method` |
+| Enum property values valid | `campagin_name`,`extraction_method`, `delineation_method`, `plot_method`,`polygon_confidence` |
 | `granule_id` resolves | Must exist in this bundle or in production `granule` |
 | `(campaign_name, plot_name, granule_id)` unique within file | No two features in this submission may share the same plot-granule intersection |
 | `(campaign_name, plot_name, granule_id)` unique in database | Must not already exist in production `plot_raster_intersect` |
