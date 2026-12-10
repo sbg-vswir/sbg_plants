@@ -1,13 +1,20 @@
-.. SBG Plants documentation master file, created by
-   sphinx-quickstart on Tue Mar 25 09:48:47 2025.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+SBG PLANTS
+==========
 
-Welcome to SBG Plants's documentation!
-======================================
+Field plant traits matched to airborne imaging spectroscopy.
 
 .. toctree::
    :maxdepth: 2
 
+   pages/overview
+   pages/dictionary/index
+   pages/contribute/index
+   pages/access/index
+   pages/campaigns/index
+
+.. toctree::
+   :maxdepth: 2
+   :caption: For maintainers
+
    pages/admin_connect
-   pages/sqitch
+   Version control <pages/sqitch>

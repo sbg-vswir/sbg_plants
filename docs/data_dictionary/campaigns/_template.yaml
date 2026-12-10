@@ -1,0 +1,18 @@
+# Copy this file to <campaign>.yaml. Files starting with "_" are not published.
+title: Campaign name
+summary: One or two sentences on what was collected and what is in the database.
+sections:
+- heading: Reading the values        # group notes however suits the campaign
+  notes:
+  - title: Short statement of the caveat
+    status: open                     # open | by design | fixed
+    detail: What a data user needs to know or do.
+    issue: ""                        # link to the GitHub issue that tracks it, if any
+# Optional, inside a section: a downloadable list (a CSV in this folder with a "reason" column)
+#  plot_list:
+#    file: <campaign>_plots_left_out.csv
+#    title: Plots with no imagery
+#    intro: One sentence.
+scripts:
+- label: What the script does
+  url: https://github.com/...

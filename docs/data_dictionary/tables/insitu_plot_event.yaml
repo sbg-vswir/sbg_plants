@@ -1,0 +1,63 @@
+name: insitu_plot_event
+title: In-situ plot visit
+section: traits
+description: A field visit to a plot on a given date, with plot-level vegetation and survey information.
+grain: One row per plot and collection date.
+bundle_file: traits.csv
+review: draft
+fields:
+- name: plot_id
+  type: integer
+  title: Plot ID
+  description: 'Database-generated plot identifier.'
+  constraints:
+    required: true
+  provided_by: system
+  bundle_column: plot_name + campaign_name
+  review: draft
+- name: collection_date
+  type: date
+  title: Collection date
+  description: Date the field data were collected (YYYY-MM-DD).
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: plot_veg_type
+  type: string
+  title: Plot veg type
+  description: Broad vegetation type of the plot at the time of the visit.
+  enum: VEGETATION_type
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: subplot_cover_method
+  type: string
+  title: Subplot cover method
+  description: Method used to estimate fractional cover within the plot. Use 'N/A' if no subplot cover
+    method is required (e.g. bulk sample) and 'not recorded' if the subplot cover is missing.
+  enum: SUBPLOT_cover_method
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: floristic_survey
+  type: boolean
+  title: Floristic survey
+  description: TRUE if a floristic survey was done during this visit. A floristic survey lists every plant
+    species present in the plot, including those with very little cover, not just the ones sampled.
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+primaryKey:
+- plot_id
+- collection_date
+foreignKeys:
+- fields:
+  - plot_id
+  reference:
+    resource: plot
+    fields:
+    - plot_id

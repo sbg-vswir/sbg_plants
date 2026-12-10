@@ -1,0 +1,62 @@
+name: output_pixel_data_products
+title: Pixel data products
+section: raster
+description: 'Products derived from a pixel''s reflectance by the PLANTS processing pipelines (fractional
+  cover, canopy water content). In progress. Not submitted by data providers.'
+grain: One row per pixel.
+bundle_file: null
+review: draft
+fields:
+- name: pixel_id
+  type: integer
+  title: Pixel ID
+  description: The pixel these products belong to.
+  constraints:
+    required: true
+  provided_by: system
+  review: draft
+- name: fc_class
+  type: string
+  title: Fractional cover class
+  description: 'Cover class that fc_percentage refers to. The current EMIT-based algorithm gives only pv,
+    npv or soil.'
+  enum: FRACTIONAL_class
+  constraints:
+    required: false
+  provided_by: pipeline
+  review: draft
+- name: fc_percentage
+  type: number
+  title: Fractional cover percentage
+  description: Percent of the pixel covered by fc_class, from 0 to 100.
+  constraints:
+    required: true
+  units: percent
+  provided_by: pipeline
+  review: draft
+- name: canopy_water_content
+  type: number
+  title: Canopy water content
+  description: 'Canopy water content of the pixel, as equivalent water thickness in g cm⁻², from the
+    three-phases-of-water retrieval.'
+  constraints:
+    required: true
+  provided_by: pipeline
+  review: draft
+- name: uncertainty_cwc
+  type: number
+  title: Uncertainty canopy water content
+  description: 'Uncertainty of canopy_water_content, in the same units.'
+  constraints:
+    required: true
+  provided_by: pipeline
+  review: draft
+primaryKey:
+- pixel_id
+foreignKeys:
+- fields:
+  - pixel_id
+  reference:
+    resource: pixel
+    fields:
+    - pixel_id

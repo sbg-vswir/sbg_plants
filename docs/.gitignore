@@ -1,1 +1,6 @@
 build/
+# written by data_dictionary/generate_pages.py during the build
+source/_generated/
+source/pages/dictionary/
+source/pages/campaigns/
+source/pages/contribute/files.md

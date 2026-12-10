@@ -1,0 +1,341 @@
+plot_name,site_id,reason
+ABBY.01319,ABBY,Not in the imagery extract
+BARR_001_115,BARR,Not in the imagery extract
+BARR_002_059,BARR,Not in the imagery extract
+BARR_003_056,BARR,Not in the imagery extract
+BARR_004_066,BARR,Not in the imagery extract
+BARR_006_135,BARR,Not in the imagery extract
+BARR_007_019,BARR,Not in the imagery extract
+BARR_008_197,BARR,Not in the imagery extract
+BARR_009_149,BARR,Not in the imagery extract
+BARR_011_197,BARR,Not in the imagery extract
+BARR_013_026,BARR,Not in the imagery extract
+BARR_014_151,BARR,Not in the imagery extract
+BARR_015_155,BARR,Not in the imagery extract
+BARR_016_067,BARR,Not in the imagery extract
+BARR_017_065,BARR,Not in the imagery extract
+BARR_021_178,BARR,Not in the imagery extract
+BARR_024_115,BARR,Not in the imagery extract
+BARR_051_115,BARR,Not in the imagery extract
+BARR_052_081,BARR,Not in the imagery extract
+BARR_053_006,BARR,Not in the imagery extract
+BARR_054_143,BARR,Not in the imagery extract
+BONA.02903,BONA,Not in the imagery extract
+DEJU.01041,DEJU,Not in the imagery extract
+DEJU.01616,DEJU,Not in the imagery extract
+DEJU.03811,DEJU,Not in the imagery extract
+DEJU_004_083,DEJU,Not in the imagery extract
+DSNY.00629,DSNY,Plot polygon is empty
+DSNY.00878,DSNY,Not in the imagery extract
+DSNY.00908,DSNY,Not in the imagery extract
+DSNY.01138,DSNY,Not in the imagery extract
+DSNY.02146,DSNY,Not in the imagery extract
+DSNY.02429,DSNY,Not in the imagery extract
+DSNY.02512,DSNY,Not in the imagery extract
+GRSM.01070,GRSM,No plot polygon
+HARV.01001,HARV,Not in the imagery extract
+HARV.01031,HARV,Not in the imagery extract
+HARV.01053,HARV,Not in the imagery extract
+HARV.01054,HARV,Not in the imagery extract
+HARV.01059,HARV,Not in the imagery extract
+HARV.01135,HARV,Not in the imagery extract
+HARV.01137,HARV,Not in the imagery extract
+HARV.01146,HARV,Not in the imagery extract
+HARV.01163,HARV,Not in the imagery extract
+HARV.01176,HARV,Not in the imagery extract
+HARV.01179,HARV,Plot polygon is empty
+HARV.01779,HARV,Not in the imagery extract
+HARV.01967,HARV,Not in the imagery extract
+HARV.02621,HARV,Not in the imagery extract
+HARV.02675,HARV,Not in the imagery extract
+HARV.02697,HARV,Not in the imagery extract
+HARV.03112,HARV,Not in the imagery extract
+HARV.03115,HARV,Not in the imagery extract
+HARV.03116,HARV,Not in the imagery extract
+HARV.04239,HARV,Not in the imagery extract
+HARV.04345,HARV,Not in the imagery extract
+HARV.05180,HARV,Not in the imagery extract
+HARV.05469,HARV,Not in the imagery extract
+HARV.05612,HARV,Not in the imagery extract
+HARV.05625,HARV,Not in the imagery extract
+HARV.05632,HARV,Not in the imagery extract
+HARV.05643,HARV,Not in the imagery extract
+HARV.05752,HARV,Not in the imagery extract
+HARV.08208,HARV,Not in the imagery extract
+HARV.08224,HARV,Not in the imagery extract
+HARV.08804,HARV,Not in the imagery extract
+HARV.09281,HARV,Not in the imagery extract
+HARV.09285,HARV,Not in the imagery extract
+HARV.09349,HARV,Not in the imagery extract
+HARV.10980,HARV,Not in the imagery extract
+JERC.00330,JERC,Not in the imagery extract
+JERC.02547,JERC,No plot polygon
+JERC.08358Z,JERC,Not in the imagery extract
+JERC.08359,JERC,Not in the imagery extract
+JERC.08363,JERC,Not in the imagery extract
+JERC.08367,JERC,Not in the imagery extract
+JERC.08429Z,JERC,Not in the imagery extract
+JERC_013_186,JERC,Not in the imagery extract
+KONA_001_046,KONA,Not in the imagery extract
+KONA_003_140,KONA,Not in the imagery extract
+KONA_005_204,KONA,Not in the imagery extract
+KONA_008_019,KONA,Not in the imagery extract
+KONA_008_067,KONA,Not in the imagery extract
+KONA_011_019,KONA,Not in the imagery extract
+KONA_011_056,KONA,Not in the imagery extract
+KONA_014_138,KONA,Not in the imagery extract
+KONA_014_163,KONA,Not in the imagery extract
+KONA_015_065,KONA,Not in the imagery extract
+KONA_015_193,KONA,Not in the imagery extract
+KONA_057_049,KONA,Not in the imagery extract
+KONZ_001_075,KONZ,Not in the imagery extract
+KONZ_003_171,KONZ,Not in the imagery extract
+KONZ_006_176,KONZ,Not in the imagery extract
+KONZ_007_199,KONZ,Not in the imagery extract
+KONZ_009_123,KONZ,Not in the imagery extract
+KONZ_009_158,KONZ,Not in the imagery extract
+KONZ_012_099,KONZ,Not in the imagery extract
+KONZ_012_193,KONZ,Not in the imagery extract
+KONZ_015_167,KONZ,Not in the imagery extract
+MOAB.00123,MOAB,Not in the imagery extract
+MOAB.00394,MOAB,Not in the imagery extract
+NIWO.01129,NIWO,Not in the imagery extract
+OAES_002_176,OAES,Radiance was read from the wrong flight line
+OAES_003_117,OAES,Radiance was read from the wrong flight line
+OAES_005_152,OAES,Radiance was read from the wrong flight line
+OAES_008_047,OAES,Radiance was read from the wrong flight line
+OAES_010_071,OAES,Radiance was read from the wrong flight line
+OAES_011_047,OAES,Radiance was read from the wrong flight line
+ONAQ.01235,ONAQ,Not in the imagery extract
+ONAQ.01341,ONAQ,Not in the imagery extract
+ONAQ.01350,ONAQ,Not in the imagery extract
+ONAQ.02772,ONAQ,Not in the imagery extract
+ONAQ.03035,ONAQ,Not in the imagery extract
+ONAQ.03096,ONAQ,Not in the imagery extract
+ORNL.00181,ORNL,Not in the imagery extract
+ORNL.00386,ORNL,Not in the imagery extract
+ORNL.00416,ORNL,Not in the imagery extract
+ORNL.00517,ORNL,Not in the imagery extract
+ORNL.00567,ORNL,Not in the imagery extract
+ORNL.00616,ORNL,Not in the imagery extract
+ORNL.00637,ORNL,Not in the imagery extract
+ORNL.00655,ORNL,No radiance values in the imagery extract
+ORNL.00789,ORNL,Not in the imagery extract
+ORNL.00836,ORNL,Not in the imagery extract
+ORNL.00847,ORNL,Not in the imagery extract
+ORNL.00848,ORNL,Not in the imagery extract
+ORNL.00919,ORNL,Not in the imagery extract
+ORNL.00929,ORNL,Not in the imagery extract
+ORNL.00930,ORNL,Not in the imagery extract
+ORNL.00951,ORNL,Not in the imagery extract
+ORNL.00971,ORNL,Not in the imagery extract
+ORNL.00994,ORNL,Not in the imagery extract
+ORNL.00997,ORNL,Not in the imagery extract
+ORNL.01023,ORNL,Not in the imagery extract
+ORNL.01040,ORNL,Not in the imagery extract
+ORNL.01117,ORNL,Not in the imagery extract
+ORNL.01144,ORNL,Not in the imagery extract
+ORNL.01158,ORNL,No radiance values in the imagery extract
+ORNL.01181,ORNL,No radiance values in the imagery extract
+ORNL.01198,ORNL,No radiance values in the imagery extract
+ORNL.01312,ORNL,Not in the imagery extract
+ORNL.01403,ORNL,Not in the imagery extract
+ORNL.01406,ORNL,Not in the imagery extract
+ORNL.01455,ORNL,Not in the imagery extract
+ORNL.01487,ORNL,Not in the imagery extract
+ORNL.01505,ORNL,Not in the imagery extract
+ORNL.01527,ORNL,Not in the imagery extract
+ORNL.01541,ORNL,Not in the imagery extract
+ORNL.01544,ORNL,Not in the imagery extract
+ORNL.01558,ORNL,Not in the imagery extract
+ORNL.01563,ORNL,Not in the imagery extract
+ORNL.01575,ORNL,Not in the imagery extract
+ORNL.01581,ORNL,Not in the imagery extract
+ORNL.01595,ORNL,Not in the imagery extract
+ORNL.01644,ORNL,Not in the imagery extract
+ORNL.01712,ORNL,Not in the imagery extract
+ORNL.01743,ORNL,Not in the imagery extract
+ORNL.01754,ORNL,Not in the imagery extract
+ORNL.01832,ORNL,Not in the imagery extract
+ORNL.01860,ORNL,No radiance values in the imagery extract
+ORNL.01875,ORNL,No radiance values in the imagery extract
+ORNL.01907,ORNL,No radiance values in the imagery extract
+ORNL.02310,ORNL,Not in the imagery extract
+ORNL.02311,ORNL,Not in the imagery extract
+ORNL.02477,ORNL,No radiance values in the imagery extract
+ORNL.02487,ORNL,No radiance values in the imagery extract
+ORNL.02493,ORNL,No radiance values in the imagery extract
+ORNL.02562,ORNL,Not in the imagery extract
+ORNL.02647,ORNL,Not in the imagery extract
+ORNL.02648,ORNL,Not in the imagery extract
+ORNL.04041,ORNL,No radiance values in the imagery extract
+ORNL.04078,ORNL,No radiance values in the imagery extract
+ORNL.04093,ORNL,No radiance values in the imagery extract
+ORNL.04288,ORNL,Not in the imagery extract
+ORNL.04306,ORNL,Not in the imagery extract
+ORNL.04841,ORNL,No radiance values in the imagery extract
+ORNL.04844,ORNL,Not in the imagery extract
+ORNL.04848,ORNL,No radiance values in the imagery extract
+ORNL.04872,ORNL,Not in the imagery extract
+ORNL.04900,ORNL,Not in the imagery extract
+ORNL.04906,ORNL,No radiance values in the imagery extract
+ORNL.08004Z,ORNL,Not in the imagery extract
+ORNL.08005Z,ORNL,No radiance values in the imagery extract
+ORNL.08006Z,ORNL,No radiance values in the imagery extract
+ORNL.08008Z,ORNL,Not in the imagery extract
+ORNL.08009Z,ORNL,Not in the imagery extract
+ORNL.08010Z,ORNL,Not in the imagery extract
+ORNL.08011Z,ORNL,Not in the imagery extract
+ORNL.08012Z,ORNL,Not in the imagery extract
+ORNL.08209,ORNL,Not in the imagery extract
+ORNL.08224,ORNL,Not in the imagery extract
+ORNL.08934,ORNL,Not in the imagery extract
+ORNL.09278,ORNL,No radiance values in the imagery extract
+ORNL.09336,ORNL,Not in the imagery extract
+ORNL.09388,ORNL,No radiance values in the imagery extract
+ORNL.09395,ORNL,Not in the imagery extract
+ORNL.09396,ORNL,No radiance values in the imagery extract
+OSBS.01952,OSBS,No radiance values in the imagery extract
+OSBS.02022,OSBS,No radiance values in the imagery extract
+OSBS.03388,OSBS,No plot polygon
+OSBS.08659,OSBS,No plot polygon
+OSBS.08666,OSBS,No radiance values in the imagery extract
+PUUM.00339,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.00347,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.00348,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.00361,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.00664,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.00962,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.01236,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.01239,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.01295,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08226Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08227Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08228Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08239Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08301,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08302Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08303Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08304,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08330,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08331,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08332Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08333Z,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08334,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08335,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08336,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+PUUM.08337,PUUM,Flight files have 428 bands instead of 426 (PUUM)
+SCBI.01376,SCBI,Not in the imagery extract
+SCBI.01378,SCBI,Not in the imagery extract
+SCBI.01528,SCBI,Not in the imagery extract
+SCBI.01595,SCBI,Not in the imagery extract
+SCBI.01664,SCBI,Not in the imagery extract
+SCBI.01921,SCBI,Not in the imagery extract
+SCBI.02026,SCBI,Not in the imagery extract
+SCBI.02036,SCBI,Not in the imagery extract
+SCBI.02041,SCBI,Not in the imagery extract
+SCBI.02232,SCBI,Not in the imagery extract
+SCBI.02579,SCBI,Not in the imagery extract
+SCBI.02594,SCBI,Not in the imagery extract
+SCBI.02599,SCBI,Not in the imagery extract
+SCBI.02653,SCBI,Not in the imagery extract
+SCBI.03071,SCBI,Not in the imagery extract
+SCBI.05318,SCBI,Not in the imagery extract
+SCBI.14192,SCBI,Not in the imagery extract
+SCBI.14209,SCBI,Not in the imagery extract
+SCBI.14214Z,SCBI,Not in the imagery extract
+SCBI.14220Z,SCBI,Not in the imagery extract
+SCBI.14410Z,SCBI,Not in the imagery extract
+SCBI.14413Z,SCBI,Not in the imagery extract
+SCBI.14414Z,SCBI,Not in the imagery extract
+SCBI.14429Z,SCBI,Not in the imagery extract
+SCBI.14435Z,SCBI,Not in the imagery extract
+SCBI.14437Z,SCBI,Not in the imagery extract
+SCBI.14438Z,SCBI,Not in the imagery extract
+SCBI.14440Z,SCBI,Not in the imagery extract
+SCBI.14441,SCBI,Not in the imagery extract
+SCBI.14501Z,SCBI,Not in the imagery extract
+SCBI.14502Z,SCBI,Not in the imagery extract
+SCBI.14503Z,SCBI,Not in the imagery extract
+SCBI.14504Z,SCBI,Not in the imagery extract
+SCBI.14505Z,SCBI,Not in the imagery extract
+SCBI.14506Z,SCBI,Not in the imagery extract
+SOAP.09898,SOAP,Not in the imagery extract
+SRER.04155,SRER,Not in the imagery extract
+STEI.00225,STEI,Not in the imagery extract
+STEI.00351,STEI,Not in the imagery extract
+STEI.01538,STEI,Not in the imagery extract
+STEI.01771,STEI,Not in the imagery extract
+STEI.01778,STEI,Not in the imagery extract
+STEI.01791,STEI,Not in the imagery extract
+STEI.02103,STEI,Not in the imagery extract
+STEI.02111,STEI,Not in the imagery extract
+STEI.02147,STEI,Not in the imagery extract
+STEI.02177,STEI,Not in the imagery extract
+STEI.03102,STEI,Not in the imagery extract
+STEI.03112,STEI,Not in the imagery extract
+STEI.03116,STEI,Not in the imagery extract
+STEI.03444,STEI,Not in the imagery extract
+STEI.03447,STEI,Not in the imagery extract
+STEI.03466,STEI,Not in the imagery extract
+STEI.03471,STEI,Not in the imagery extract
+STEI.03498,STEI,Not in the imagery extract
+STEI.03599,STEI,Not in the imagery extract
+STEI.03693,STEI,Not in the imagery extract
+STEI.03705,STEI,Not in the imagery extract
+STEI.03709,STEI,Not in the imagery extract
+STEI.03752,STEI,Not in the imagery extract
+STEI.05149,STEI,Not in the imagery extract
+STEI.05150,STEI,Not in the imagery extract
+STEI.05168,STEI,Not in the imagery extract
+STEI.05175,STEI,Not in the imagery extract
+STEI.05358,STEI,Not in the imagery extract
+STEI.05372,STEI,Not in the imagery extract
+STEI.05374,STEI,Not in the imagery extract
+STEI.05382,STEI,Not in the imagery extract
+STEI.05383,STEI,Not in the imagery extract
+STEI.05384,STEI,Not in the imagery extract
+STEI.05479,STEI,Not in the imagery extract
+STEI.05482,STEI,Not in the imagery extract
+STEI.05483,STEI,Not in the imagery extract
+STEI.09854,STEI,Not in the imagery extract
+STEI.09855,STEI,Not in the imagery extract
+STER_005_061,STER,Not in the imagery extract
+TALL.00207,TALL,No radiance values in the imagery extract
+TALL.00562,TALL,No radiance values in the imagery extract
+TALL.00922,TALL,No radiance values in the imagery extract
+TALL.00925,TALL,No radiance values in the imagery extract
+TALL.00964,TALL,No radiance values in the imagery extract
+TALL.01903,TALL,No radiance values in the imagery extract
+TALL.01918,TALL,No radiance values in the imagery extract
+TALL.02329,TALL,No radiance values in the imagery extract
+TALL.03408,TALL,No radiance values in the imagery extract
+TALL.11010,TALL,No radiance values in the imagery extract
+TALL.11026,TALL,No radiance values in the imagery extract
+TALL.13098Z,TALL,No radiance values in the imagery extract
+TOOL_005_081,TOOL,Not in the imagery extract
+TOOL_005_200,TOOL,Not in the imagery extract
+TOOL_008_074,TOOL,Not in the imagery extract
+TOOL_012_194,TOOL,Not in the imagery extract
+TOOL_042_065,TOOL,Not in the imagery extract
+TOOL_042_074,TOOL,Not in the imagery extract
+TREE.02290,TREE,No plot polygon
+UNDE.00853Z,UNDE,Not in the imagery extract
+UNDE.02127,UNDE,Not in the imagery extract
+UNDE.02149,UNDE,Not in the imagery extract
+UNDE.02411,UNDE,Not in the imagery extract
+UNDE.02916,UNDE,Not in the imagery extract
+UNDE.03200,UNDE,Not in the imagery extract
+UNDE.05090,UNDE,Not in the imagery extract
+UNDE.05405,UNDE,Not in the imagery extract
+UNDE.05414,UNDE,Not in the imagery extract
+UNDE.05645,UNDE,Not in the imagery extract
+UNDE.05646,UNDE,Not in the imagery extract
+UNDE.05996Z,UNDE,Not in the imagery extract
+YELL.00297,YELL,Not in the imagery extract
+YELL.00336,YELL,Not in the imagery extract
+YELL.00424,YELL,Not in the imagery extract
+YELL.00570,YELL,Not in the imagery extract
+YELL.00696,YELL,Not in the imagery extract
+YELL.01764,YELL,Not in the imagery extract
+YELL.01964,YELL,Not in the imagery extract

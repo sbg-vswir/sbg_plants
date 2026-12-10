@@ -1,0 +1,199 @@
+name: pixel
+title: Pixel
+section: raster
+description: 'An image pixel extracted for a plot, with its location, sun and sensor geometry, and terrain
+  values. These are the inputs atmospheric correction needs, so reflectance can be retrieved for the pixel
+  without processing the whole granule.'
+grain: One row per extracted pixel (per plot and granule).
+bundle_file: spectra.csv
+review: draft
+fields:
+- name: pixel_id
+  type: integer
+  title: Pixel ID
+  description: Database-generated pixel identifier.
+  constraints:
+    required: true
+  provided_by: system
+  review: draft
+- name: plot_id
+  type: integer
+  title: Plot ID
+  description: 'Database-generated plot identifier.'
+  constraints:
+    required: true
+  provided_by: system
+  bundle_column: plot_name + campaign_name
+  review: draft
+- name: granule_id
+  type: string
+  title: Granule ID
+  description: 'Unique identifier of the granule.'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: glt_row
+  type: integer
+  title: GLT row
+  description: 'Row of the pixel in the raw sensor image, as indexed by the granule''s geometric lookup
+    table (GLT). Some campaigns can supply only map-grid indices; see the campaign notes.'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: glt_column
+  type: integer
+  title: GLT column
+  description: 'Column of the pixel in the raw sensor image, as indexed by the granule''s geometric lookup
+    table (GLT). Some campaigns can supply only map-grid indices; see the campaign notes.'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: shade_mask
+  type: boolean
+  title: Shade mask
+  description: TRUE if the pixel is flagged as shaded. NULL when no shade mask was delivered (cite it
+    with the pixel_shade_mask DOI role).
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: path_length
+  type: number
+  title: Path length
+  description: Distance from the sensor to the ground along the line of sight.
+  constraints:
+    required: true
+  units: m
+  provided_by: provider
+  review: draft
+- name: to_sensor_azimuth
+  type: number
+  title: To sensor azimuth
+  description: Azimuth of the direction from the pixel to the sensor, clockwise from north.
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: to_sensor_zenith
+  type: number
+  title: To sensor zenith
+  description: Zenith angle of the direction from the pixel to the sensor, from vertical.
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: to_sun_azimuth
+  type: number
+  title: To sun azimuth
+  description: Azimuth of the direction from the pixel to the sun, clockwise from north.
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: to_sun_zenith
+  type: number
+  title: To sun zenith
+  description: Zenith angle of the direction from the pixel to the sun, from vertical.
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: solar_phase
+  type: number
+  title: Solar phase
+  description: Phase angle between the sun and sensor directions as seen from the pixel.
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: slope
+  type: number
+  title: Slope
+  description: Terrain slope at the pixel, derived from the DEM named in sensor_campaign.elevation_source.
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: aspect
+  type: number
+  title: Aspect
+  description: Terrain aspect (downslope direction) at the pixel, clockwise from north.
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: utc_time
+  type: number
+  title: UTC time
+  description: UTC time at which the pixel was acquired, in decimal hours, not HH:MM:SS. For example, 18.25
+    means 18:15 UTC.
+  constraints:
+    required: true
+  units: hours
+  provided_by: provider
+  review: draft
+- name: cosine_i
+  type: number
+  title: Cosine i
+  description: Cosine of the local solar illumination angle (angle between the sun direction and the terrain
+    normal). Accounts for slope and aspect.
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: lon
+  type: number
+  title: Lon
+  description: 'Longitude of the pixel centre, WGS84, in decimal degrees.'
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: lat
+  type: number
+  title: Lat
+  description: 'Latitude of the pixel centre, WGS84, in decimal degrees.'
+  constraints:
+    required: true
+  units: degrees
+  provided_by: provider
+  review: draft
+- name: elevation
+  type: number
+  title: Elevation
+  description: 'Ground elevation at the pixel, from the DEM named in sensor_campaign.elevation_source, in
+    that DEM''s vertical datum.'
+  constraints:
+    required: true
+  units: m
+  provided_by: provider
+  review: draft
+primaryKey:
+- pixel_id
+foreignKeys:
+- fields:
+  - plot_id
+  - granule_id
+  reference:
+    resource: plot_raster_intersect
+    fields:
+    - plot_id
+    - granule_id
+uniqueKeys:
+- - plot_id
+  - granule_id
+  - glt_row
+  - glt_column
+notes: 'Logical uniqueness: (plot_id, granule_id, glt_row, glt_column). In spectra.csv the plot is given
+  as (campaign_name, plot_name).'

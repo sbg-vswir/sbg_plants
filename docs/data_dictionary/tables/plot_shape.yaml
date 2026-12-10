@@ -1,0 +1,28 @@
+name: plot_shape
+title: Plot shape
+section: plots
+description: Where a plot is on the ground, as a Point or Polygon in WGS84 (EPSG:4326). Shapes are stored
+  as published with the source dataset; the database does not redraw or adjust them.
+grain: One row per geometry.
+bundle_file: plots.geojson
+review: draft
+fields:
+- name: plot_shape_id
+  type: integer
+  title: Plot shape ID
+  description: Database-generated shape identifier.
+  constraints:
+    required: true
+  provided_by: system
+  review: draft
+- name: geom
+  type: geojson
+  title: Geometry
+  description: Point or Polygon geometry in WGS84 (EPSG:4326). In plots.geojson this is the feature geometry.
+  constraints:
+    required: true
+  provided_by: provider
+  bundle_column: feature geometry (plots.geojson)
+  review: draft
+primaryKey:
+- plot_shape_id

@@ -1,0 +1,45 @@
+name: campaign
+title: Campaign
+section: campaign
+description: A coordinated activity in which remote sensing and in situ data were collected together.
+  Every plot and granule belongs to one campaign, so users can query an individual campaign or several.
+grain: One row per campaign.
+bundle_file: campaign_metadata.csv
+review: draft
+fields:
+- name: campaign_name
+  type: string
+  title: Campaign name
+  description: 'Name of the campaign.'
+  enum: CAMPAIGN_name
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: primary_funding_source
+  type: string
+  title: Primary funding source
+  description: Agency or program that primarily funded the campaign.
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: data_repository
+  type: string
+  title: Data repository
+  description: Public repository where the campaign's source data are archived.
+  enum: Repository
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: taxa_system
+  type: string
+  title: Taxa system
+  description: Taxonomic naming system or authority used for taxa names in this campaign.
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+primaryKey:
+- campaign_name

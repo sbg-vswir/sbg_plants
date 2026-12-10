@@ -1,0 +1,39 @@
+title: NEON
+summary: >-
+  NEON foliar trait plots matched to NEON airborne radiance, 2016-2024. Draft notes: check them against what
+  has actually been uploaded.
+sections:
+- heading: Reading the values
+  notes:
+  - title: Pixel indices differ between years
+    status: by design
+    detail: >-
+      glt_row and glt_column hold the raw sensor line and sample for 2019-2024, and the map row and column of the
+      orthorectified file for 2016-2018. Both are 1-based. Use granule.acquisition_date to tell them apart, and do
+      not compare indices between the two periods.
+  - title: -9999 means no value
+    status: by design
+    detail: Exclude -9999 from numeric columns before averaging or filtering.
+  - title: Shade was not checked
+    status: open
+    detail: shade_mask is FALSE for every NEON pixel as a placeholder. Do not read it as "not shaded".
+- heading: Plot outlines
+  notes:
+  - title: Some polygons are newer than the imagery
+    status: by design
+    detail: >-
+      Some 2016-2018 trees use a field-drawn polygon dated 2021-2024 because none exists from the flight year, so
+      the crown may have changed. shape_aligned_to_granule is FALSE for all NEON features.
+- heading: What is not included
+  notes:
+  - title: Flight files read from the wrong line
+    status: open
+    detail: OAES 2018-04-18 (lines L008 to L016) and MOAB 2017-09-18 (line L020-2) are left out.
+  - title: PUUM flight files with a different band count
+    status: open
+    detail: PUUM 2019 files from the CAO sensors have 428 bands instead of 426 and are left out.
+  plot_list:
+    file: neon_plots_left_out.csv
+    title: Plots with no imagery
+    intro: These plots have no imagery from any year (as of 2026-12-08).
+scripts: []

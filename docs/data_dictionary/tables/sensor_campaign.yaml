@@ -1,0 +1,84 @@
+name: sensor_campaign
+title: Sensor by campaign
+section: raster
+description: 'Which sensor(s) flew in a campaign, the DEM used for that sensor''s terrain values, and the
+  sensor''s band centres and band widths. These are stored per campaign and sensor_date because the band
+  centres of the same instrument can shift between campaigns.'
+grain: 'One row per sensor and set of band centres within a campaign.'
+bundle_file: campaign_metadata.csv + wavelengths.csv
+review: draft
+fields:
+- name: campaign_name
+  type: string
+  title: Campaign name
+  description: 'Name of the campaign.'
+  enum: CAMPAIGN_name
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: sensor_name
+  type: string
+  title: Sensor name
+  description: Airborne imaging spectrometer that acquired the data.
+  enum: Sensor_name
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: sensor_date
+  type: date
+  title: Sensor date
+  description: 'The first flight date on which this set of band centres and widths was used in the campaign
+    (YYYY-MM-DD). It allows for large campaigns or programs, such as NEON, where the same sensor may have
+    different calibrations between or within years.'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: elevation_source
+  type: string
+  title: Elevation source
+  description: DEM used for pixel elevation, slope and aspect for this sensor in this campaign.
+  enum: ELEVATION_source
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: wavelength_center
+  type: array
+  title: Wavelength center
+  description: Centre wavelength of each band, ascending, band 0 first. Same length as fwhm and as the
+    radiance array of every pixel for this sensor and campaign. Submitted in wavelengths.csv (one row
+    per band).
+  arrayItem:
+    type: number
+  constraints:
+    required: true
+  units: nm
+  provided_by: provider
+  bundle_column: wavelength (wavelengths.csv, one row per band)
+  review: draft
+- name: fwhm
+  type: array
+  title: FWHM
+  description: Full width at half maximum of each band, in the same band order as wavelength_center. Submitted
+    in wavelengths.csv.
+  arrayItem:
+    type: number
+  constraints:
+    required: true
+  units: nm
+  provided_by: provider
+  review: draft
+primaryKey:
+- campaign_name
+- sensor_name
+- sensor_date
+foreignKeys:
+- fields:
+  - campaign_name
+  reference:
+    resource: campaign
+    fields:
+    - campaign_name
