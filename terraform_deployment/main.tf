@@ -32,6 +32,21 @@ module "rds" {
 
 }
 
+# ── Zip-packaged Lambdas ─────────────────────────────────────────────────────
+# Run scripts/build_lambda_zips.sh before plan/apply: it writes the function zips
+# and the shared psycopg2 layer to build/.
+locals {
+  lambda_build_dir = "${path.root}/build"
+}
+
+resource "aws_lambda_layer_version" "psycopg2" {
+  layer_name          = "vswir-plants-psycopg2"
+  description         = "psycopg2-binary 2.9.9 for python3.11 x86_64"
+  filename            = "${local.lambda_build_dir}/psycopg2_layer.zip"
+  source_code_hash    = filebase64sha256("${local.lambda_build_dir}/psycopg2_layer.zip")
+  compatible_runtimes = ["python3.11"]
+}
+
 module "api" {
 
   source = "./modules/api"
@@ -55,8 +70,8 @@ module "api" {
 
   cognito_user_pool_id = module.cognito.user_pool_id
   cognito_client_id    = module.cognito.user_pool_client_id
-  job_status_ecr_image = var.job_status_ecr_image
-  enums_ecr_image      = var.enums_ecr_image
+  lambda_build_dir     = local.lambda_build_dir
+  psycopg2_layer_arn   = aws_lambda_layer_version.psycopg2.arn
 }
 
 module "cognito" {
@@ -99,31 +114,31 @@ module "admin_backend" {
 }
 
 module "isofit_pipeline" {
-  source                    = "./modules/isofit_pipeline"
-  vpc_id                    = module.network.vpc_id
-  vpc_cidr_block            = var.vpc_cidr_block
-  private_subnets           = local.private_subnet_ids
-  public_subnets            = local.public_subnet_ids
-  api_id                    = module.api.api_id
-  db_security_group_id      = module.rds.db_security_group_id
-  db_secret_arn             = module.api.db_secret_arn
-  dynamodb_table_arn        = module.api.export_jobs_table_arn
-  dynamodb_table_name       = module.api.export_jobs_table_name
-  ecr_image                 = var.isofit_ecr_image
-  ecr_image_slim            = var.isofit_slim_ecr_image
-  pixel_selection_ecr_image = var.pixel_selection_ecr_image
-  pixel_output_promotion_ecr_image = var.pixel_output_promotion_ecr_image
-  cognito_authorizer_id     = module.api.cognito_authorizer_id
-  api_execution_arn         = module.api.api_execution_arn
-  isofit_user               = var.isofit_user
-  isofit_user_password      = var.isofit_user_password
-  db_port                   = var.db_port
-  db_host_url               = module.rds.db_instance_endpoint
-  db_name                   = var.db_name
-  region                    = var.region
-  tags                      = var.tags
-  config_bucket_name        = module.api.config_bucket_name
-  config_bucket_arn         = module.api.config_bucket_arn
+  source                = "./modules/isofit_pipeline"
+  vpc_id                = module.network.vpc_id
+  vpc_cidr_block        = var.vpc_cidr_block
+  private_subnets       = local.private_subnet_ids
+  public_subnets        = local.public_subnet_ids
+  api_id                = module.api.api_id
+  db_security_group_id  = module.rds.db_security_group_id
+  db_secret_arn         = module.api.db_secret_arn
+  dynamodb_table_arn    = module.api.export_jobs_table_arn
+  dynamodb_table_name   = module.api.export_jobs_table_name
+  ecr_image             = var.isofit_ecr_image
+  ecr_image_slim        = var.isofit_slim_ecr_image
+  lambda_build_dir      = local.lambda_build_dir
+  psycopg2_layer_arn    = aws_lambda_layer_version.psycopg2.arn
+  cognito_authorizer_id = module.api.cognito_authorizer_id
+  api_execution_arn     = module.api.api_execution_arn
+  isofit_user           = var.isofit_user
+  isofit_user_password  = var.isofit_user_password
+  db_port               = var.db_port
+  db_host_url           = module.rds.db_instance_endpoint
+  db_name               = var.db_name
+  region                = var.region
+  tags                  = var.tags
+  config_bucket_name    = module.api.config_bucket_name
+  config_bucket_arn     = module.api.config_bucket_arn
 }
 
 module "ingestion" {
@@ -146,10 +161,10 @@ module "ingestion" {
   ingestion_staging_password   = var.ingestion_staging_password
   ingestion_promotion_user     = var.ingestion_promotion_user
   ingestion_promotion_password = var.ingestion_promotion_password
-  ingest_trigger_image_uri     = var.ingest_trigger_image_uri
   qaqc_image_uri               = var.qaqc_image_uri
   promotion_image_uri          = var.promotion_image_uri
-  rejection_image_uri          = var.rejection_image_uri
+  lambda_build_dir             = local.lambda_build_dir
+  psycopg2_layer_arn           = aws_lambda_layer_version.psycopg2.arn
   region                       = var.region
   tags                         = var.tags
 }

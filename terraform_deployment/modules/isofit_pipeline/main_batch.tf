@@ -88,9 +88,14 @@ resource "aws_iam_role_policy_attachment" "lambda_vpc_execution" {
 resource "aws_lambda_function" "pixel_selection" {
   function_name = "vswir-plants-pixel-selection"
   role          = aws_iam_role.lambda_role.arn
-  package_type  = "Image"
-  image_uri     = var.pixel_selection_ecr_image
-  timeout       = 60
+  package_type  = "Zip"
+  runtime       = "python3.11"
+  handler       = "app.main.lambda_handler"
+  # Built by scripts/build_lambda_zips.sh; the hash makes terraform redeploy on code changes.
+  filename         = "${var.lambda_build_dir}/pixel_selection.zip"
+  source_code_hash = filebase64sha256("${var.lambda_build_dir}/pixel_selection.zip")
+  layers           = [var.psycopg2_layer_arn]
+  timeout          = 60
 
   vpc_config {
     subnet_ids         = var.private_subnets
@@ -125,6 +130,11 @@ resource "aws_lambda_permission" "apigw" {
   function_name = aws_lambda_function.pixel_selection.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${var.api_execution_arn}/*"
+
+  # Replacing the function deletes its resource policy, so recreate this with it.
+  lifecycle {
+    replace_triggered_by = [aws_lambda_function.pixel_selection.arn]
+  }
 }
 
 resource "aws_apigatewayv2_route" "run_algorithm" {
@@ -203,9 +213,14 @@ resource "aws_iam_role_policy_attachment" "pixel_output_promotion_vpc_execution"
 resource "aws_lambda_function" "pixel_output_promotion" {
   function_name = "vswir-plants-pixel-output-promotion"
   role          = aws_iam_role.pixel_output_promotion_role.arn
-  package_type  = "Image"
-  image_uri     = var.pixel_output_promotion_ecr_image
-  timeout       = 60
+  package_type  = "Zip"
+  runtime       = "python3.11"
+  handler       = "app.main.lambda_handler"
+  # Built by scripts/build_lambda_zips.sh; the hash makes terraform redeploy on code changes.
+  filename         = "${var.lambda_build_dir}/pixel_output_promotion.zip"
+  source_code_hash = filebase64sha256("${var.lambda_build_dir}/pixel_output_promotion.zip")
+  layers           = [var.psycopg2_layer_arn]
+  timeout          = 60
 
   vpc_config {
     subnet_ids         = var.private_subnets
@@ -241,6 +256,11 @@ resource "aws_lambda_permission" "pixel_output_promotion_apigw" {
   function_name = aws_lambda_function.pixel_output_promotion.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${var.api_execution_arn}/*"
+
+  # Replacing the function deletes its resource policy, so recreate this with it.
+  lifecycle {
+    replace_triggered_by = [aws_lambda_function.pixel_output_promotion.arn]
+  }
 }
 
 # POST /data_products/{product_key}/jobs/{job_id}/promote

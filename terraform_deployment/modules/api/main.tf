@@ -661,8 +661,12 @@ resource "aws_iam_role_policy_attachment" "status_vpc_access" {
 resource "aws_lambda_function" "job_status" {
   function_name = "vswir-plants-job-status"
   role          = aws_iam_role.job_status_lambda_role.arn
-  package_type  = "Image"
-  image_uri     = var.job_status_ecr_image
+  package_type  = "Zip"
+  runtime       = "python3.11"
+  handler       = "app.main.lambda_handler"
+  # Built by scripts/build_lambda_zips.sh; the hash makes terraform redeploy on code changes.
+  filename         = "${var.lambda_build_dir}/job_status.zip"
+  source_code_hash = filebase64sha256("${var.lambda_build_dir}/job_status.zip")
 
   vpc_config {
     subnet_ids         = var.private_subnet_ids
@@ -714,6 +718,11 @@ resource "aws_lambda_permission" "job_status_apigw" {
   function_name = aws_lambda_function.job_status.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.vswir_plants.execution_arn}/*/*"
+
+  # Replacing the function deletes its resource policy, so recreate this with it.
+  lifecycle {
+    replace_triggered_by = [aws_lambda_function.job_status.arn]
+  }
 }
 
 # -----------------------------
@@ -776,8 +785,13 @@ resource "aws_iam_role_policy_attachment" "enums_vpc_access" {
 resource "aws_lambda_function" "enums" {
   function_name = "vswir-plants-enums"
   role          = aws_iam_role.enums_lambda_role.arn
-  package_type  = "Image"
-  image_uri     = var.enums_ecr_image
+  package_type  = "Zip"
+  runtime       = "python3.11"
+  handler       = "app.main.lambda_handler"
+  # Built by scripts/build_lambda_zips.sh; the hash makes terraform redeploy on code changes.
+  filename         = "${var.lambda_build_dir}/enums.zip"
+  source_code_hash = filebase64sha256("${var.lambda_build_dir}/enums.zip")
+  layers           = [var.psycopg2_layer_arn]
 
   vpc_config {
     subnet_ids         = var.private_subnet_ids
@@ -817,4 +831,54 @@ resource "aws_lambda_permission" "enums_apigw" {
   function_name = aws_lambda_function.enums.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.vswir_plants.execution_arn}/*/*"
+
+  # Replacing the function deletes its resource policy, so recreate this with it.
+  lifecycle {
+    replace_triggered_by = [aws_lambda_function.enums.arn]
+  }
+}
+
+
+# -----------------------------
+# Warmers — keep the user-facing Lambdas initialized.
+#
+# Traffic is low, so nearly every request was a cold start (database-api ~7.7 s
+# init). A ping every 5 minutes keeps one container of each warm; the handlers
+# return immediately on {"warmer": true} without touching the database.
+# Cost: ~8,600 invocations/month per function, a few ms each.
+# -----------------------------
+
+resource "aws_cloudwatch_event_rule" "lambda_warmer" {
+  name                = "vswir-plants-lambda-warmer"
+  description         = "Keep user-facing Lambdas warm"
+  schedule_expression = "rate(5 minutes)"
+  tags                = var.tags
+}
+
+locals {
+  warmed_lambdas = {
+    database_api = aws_lambda_function.vswir-plants
+    enums        = aws_lambda_function.enums
+  }
+}
+
+resource "aws_cloudwatch_event_target" "lambda_warmer" {
+  for_each = local.warmed_lambdas
+  rule     = aws_cloudwatch_event_rule.lambda_warmer.name
+  arn      = each.value.arn
+  input    = jsonencode({ warmer = true })
+}
+
+resource "aws_lambda_permission" "lambda_warmer" {
+  for_each      = local.warmed_lambdas
+  statement_id  = "AllowWarmerInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = each.value.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.lambda_warmer.arn
+
+  # Replacing a function deletes its resource policy, so recreate this with it.
+  lifecycle {
+    replace_triggered_by = [aws_lambda_function.vswir-plants.arn, aws_lambda_function.enums.arn]
+  }
 }

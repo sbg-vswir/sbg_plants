@@ -79,10 +79,6 @@ variable "isofit_slim_ecr_image" {
   type        = string
 }
 
-variable "pixel_selection_ecr_image" {
-  description = "ECR image URI for the pixel selection Lambda"
-  type        = string
-}
 
 variable "bastion_public_key" {
   description = "Public key for bastion SSH key pair"
@@ -95,10 +91,6 @@ variable "bastion_ssh_cidr_blocks" {
   default     = []
 }
 
-variable "ingest_trigger_image_uri" {
-  description = "ECR image URI for the ingest trigger Lambda"
-  type        = string
-}
 
 variable "qaqc_image_uri" {
   description = "ECR image URI for the QAQC Lambda"
@@ -132,21 +124,6 @@ variable "ingestion_promotion_password" {
   sensitive   = true
 }
 
-variable "rejection_image_uri" {
-  description = "ECR image URI for the rejection Lambda"
-}
 
-variable "job_status_ecr_image" {
-  description = "ECR image URI for the job status Lambda"
-  type        = string
-}
 
-variable "pixel_output_promotion_ecr_image" {
-  description = "ECR image URI for the pixel output promotion Lambda"
-  type        = string
-}
 
-variable "enums_ecr_image" {
-  description = "ECR image URI for the enums Lambda"
-  type        = string
-}

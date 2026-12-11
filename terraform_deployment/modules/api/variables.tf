@@ -70,12 +70,12 @@ variable "cognito_client_id" {
   type        = string
 }
 
-variable "job_status_ecr_image" {
-  description = "ECR image URI for the job status Lambda"
+variable "lambda_build_dir" {
+  description = "Directory with the zip-packaged Lambdas (scripts/build_lambda_zips.sh)"
   type        = string
 }
 
-variable "enums_ecr_image" {
-  description = "ECR image URI for the enums Lambda"
+variable "psycopg2_layer_arn" {
+  description = "ARN of the shared psycopg2 Lambda layer"
   type        = string
 }

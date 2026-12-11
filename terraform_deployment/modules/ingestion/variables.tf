@@ -80,9 +80,6 @@ variable "db_port" {
   default     = "5432"
 }
 
-variable "ingest_trigger_image_uri" {
-  description = "ECR image URI for the ingest trigger Lambda"
-}
 
 variable "qaqc_image_uri" {
   description = "ECR image URI for the QAQC Lambda"
@@ -92,10 +89,17 @@ variable "promotion_image_uri" {
   description = "ECR image URI for the promotion Lambda"
 }
 
-variable "rejection_image_uri" {
-  description = "ECR image URI for the rejection Lambda"
-}
 
 variable "tags" {
   type = map(string)
+}
+
+variable "lambda_build_dir" {
+  description = "Directory with the zip-packaged Lambdas (scripts/build_lambda_zips.sh)"
+  type        = string
+}
+
+variable "psycopg2_layer_arn" {
+  description = "ARN of the shared psycopg2 Lambda layer"
+  type        = string
 }

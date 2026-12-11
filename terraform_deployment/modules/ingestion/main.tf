@@ -302,10 +302,15 @@ resource "aws_iam_role_policy_attachment" "rejection_vpc" {
 resource "aws_lambda_function" "ingest_trigger" {
   function_name = "vswir-plants-ingest-trigger"
   role          = aws_iam_role.ingest_trigger.arn
-  package_type  = "Image"
-  image_uri     = var.ingest_trigger_image_uri
-  timeout       = 30
-  memory_size   = 512
+  package_type  = "Zip"
+  runtime       = "python3.11"
+  handler       = "app.main.lambda_handler"
+  # Built by scripts/build_lambda_zips.sh; the hash makes terraform redeploy on code changes.
+  filename         = "${var.lambda_build_dir}/ingest_trigger.zip"
+  source_code_hash = filebase64sha256("${var.lambda_build_dir}/ingest_trigger.zip")
+  layers           = [var.psycopg2_layer_arn]
+  timeout          = 30
+  memory_size      = 512
 
   vpc_config {
     subnet_ids         = var.private_subnet_ids
@@ -374,10 +379,15 @@ resource "aws_lambda_function" "promotion" {
 resource "aws_lambda_function" "rejection" {
   function_name = "vswir-plants-rejection"
   role          = aws_iam_role.rejection.arn
-  package_type  = "Image"
-  image_uri     = var.rejection_image_uri
-  timeout       = 30
-  memory_size   = 256
+  package_type  = "Zip"
+  runtime       = "python3.11"
+  handler       = "app.main.lambda_handler"
+  # Built by scripts/build_lambda_zips.sh; the hash makes terraform redeploy on code changes.
+  filename         = "${var.lambda_build_dir}/rejection.zip"
+  source_code_hash = filebase64sha256("${var.lambda_build_dir}/rejection.zip")
+  layers           = [var.psycopg2_layer_arn]
+  timeout          = 30
+  memory_size      = 256
   vpc_config {
     subnet_ids         = var.private_subnet_ids
     security_group_ids = [aws_security_group.ingestion_lambda.id]
@@ -399,6 +409,11 @@ resource "aws_lambda_permission" "ingest_trigger_apigw" {
   function_name = aws_lambda_function.ingest_trigger.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${var.api_execution_arn}/*"
+
+  # Replacing the function deletes its resource policy, so recreate this with it.
+  lifecycle {
+    replace_triggered_by = [aws_lambda_function.ingest_trigger.arn]
+  }
 }
 
 resource "aws_lambda_permission" "promotion_apigw" {
@@ -415,6 +430,11 @@ resource "aws_lambda_permission" "rejection_apigw" {
   function_name = aws_lambda_function.rejection.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${var.api_execution_arn}/*"
+
+  # Replacing the function deletes its resource policy, so recreate this with it.
+  lifecycle {
+    replace_triggered_by = [aws_lambda_function.rejection.arn]
+  }
 }
 
 # ── API Gateway routes ────────────────────────────────────────────────────────

@@ -50,6 +50,11 @@ def _respond(status_code, body):
 
 
 def lambda_handler(event, context):
+    # Scheduled warm-up ping (EventBridge, every 5 min): keeps a container
+    # initialized so user requests skip the cold start. Nothing else to do.
+    if event.get("warmer"):
+        return {"statusCode": 200, "body": "warm"}
+
     path        = (event.get("rawPath") or event.get("path") or "").rstrip("/")
     http_method = event.get("httpMethod", "GET").upper()
 

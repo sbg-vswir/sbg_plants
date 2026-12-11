@@ -1,7 +1,8 @@
 # admin_users.tf
 
 locals {
-  admin_zip = "${path.module}/admin_users.zip"
+  # Built by scripts/build_lambda_zips.sh (from api/backend/admin_tool)
+  admin_zip = "${path.root}/build/admin_users.zip"
 }
 
 # ── IAM ──────────────────────────────────────────────────────────────

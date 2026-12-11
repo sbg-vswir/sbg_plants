@@ -15,9 +15,6 @@ variable "ecr_image" {
   description = "ECR image URI for the isofit batch worker container"
 }
 
-variable "pixel_selection_ecr_image" {
-  description = "ECR image URI for the pixel selection Lambda container"
-}
 
 variable "db_security_group_id" {
   description = "Security group of database to allow access"
@@ -86,10 +83,6 @@ variable "config_bucket_arn" {
   type        = string
 }
 
-variable "pixel_output_promotion_ecr_image" {
-  description = "ECR image URI for the pixel output promotion Lambda container"
-  type        = string
-}
 
 variable "ecr_image_slim" {
   description = "ECR image URI for the slim isofit batch worker (Dockerfile.slim — sRTMnet mounted from S3)"
@@ -106,4 +99,14 @@ variable "srtmnet_file" {
   description = "sRTMnet emulator .h5, relative to isofit_data_prefix; its _aux.npz sits next to it"
   type        = string
   default     = "srtmnet/sRTMnet_v120.h5"
+}
+
+variable "lambda_build_dir" {
+  description = "Directory with the zip-packaged Lambdas (scripts/build_lambda_zips.sh)"
+  type        = string
+}
+
+variable "psycopg2_layer_arn" {
+  description = "ARN of the shared psycopg2 Lambda layer"
+  type        = string
 }
