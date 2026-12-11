@@ -2,12 +2,12 @@ FROM --platform=$BUILDPLATFORM python:3.11-slim
 
 USER root
 
-RUN apt-get update && \
-    apt-get install --no-install-recommends -y libgeos-dev libpq-dev gcc && \
-    rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Prebuilt wheels (GEOS/GDAL/PROJ/libpq ship inside them), so no compilers needed.
+# --prefer-binary, not --only-binary: awslambdaric 2.0.8 pins simplejson 3.17.2,
+# which has no wheel and installs as pure Python.
+RUN pip install --no-cache-dir --prefer-binary -r requirements.txt
 
 COPY app/ /app/
 
