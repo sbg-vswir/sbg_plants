@@ -245,8 +245,10 @@ function LinkedQueryPage() {
                   height={420}
                 />
               )
-            ) : (
-              // The pane fills the row's height (set by the map) and scrolls inside.
+            ) : q.selectedPlotId && (
+              // Only shown once a plot is clicked; until then (and after the X
+              // closes it) the map takes the full width. The pane fills the
+              // row's height (set by the map) and scrolls inside.
               <Box sx={{ flex: '0 0 38%', minWidth: 0, position: 'relative' }}>
                 <Box sx={{ position: 'absolute', inset: 0 }}>
                   <PlotDetailsPane

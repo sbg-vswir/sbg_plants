@@ -13,6 +13,22 @@ if (typeof window !== 'undefined' && !window.type) {
   window.type = '';
 }
 
+// Leaflet only measures its container on load and window resize. When the
+// container changes width for another reason (the plot details pane opening or
+// closing beside the map), tell it to re-measure so tiles fill the new size.
+function ResizeWatcher() {
+  const map = useMap();
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+
+  return null;
+}
+
 // Custom recenter button rendered as a Leaflet top-right control
 function RecenterControl({ onRecenter }) {
   const map = useMap();
@@ -551,6 +567,7 @@ function MapView({
               maxNativeZoom={19}
             />
             <ScaleControl position="bottomright" imperial={false} />
+            <ResizeWatcher />
             <CtrlScrollZoom onHint={showScrollHint} />
             <RecenterControl onRecenter={() => setRecenterTrigger(v => v + 1)} />
             <MapUpdater mapData={mapData ?? filterData} center={center} zoom={zoom} recenterTrigger={recenterTrigger} />
