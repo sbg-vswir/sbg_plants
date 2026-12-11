@@ -14,24 +14,23 @@ Input YAML format:
 
 Behaviour:
     - Only supports ADDING new values (ALTER TYPE ... ADD VALUE).
-      PostgreSQL does not support removing or renaming enum values without
-      recreating the type.
+      To fix a value's spelling, use ALTER TYPE ... RENAME VALUE by hand; rows
+      that use it change with it. Removing a value means recreating the type.
     - Values already present in the enum are skipped (idempotent).
     - Run against staging first, verify, then run against production.
-    - Each ADD VALUE is executed in its own transaction — if one fails,
-      earlier values in the same run are still committed (PostgreSQL
-      does not allow transactional DDL for enum mutations).
+    - Each ADD VALUE is committed on its own (autocommit) — if one fails,
+      earlier values in the same run are still committed.
 
 Notes:
     - New enum values are appended to the end of the sort order.
       If specific ordering relative to existing values is required,
       the enum type must be recreated — this script does not do that.
-    - After adding values, the QAQC lambda will pick them up automatically
-      on its next warm start (load_enums is cached per container, so a
-      Lambda redeploy or cold start may be needed to invalidate the cache).
-    - The frontend viewConfig.js ENUMS dict is a MANUAL DUPLICATE of the
-      DB enum values used for query filter dropdowns. After adding new
-      enum values here, update viewConfig.js accordingly.
+    - QAQC reads enums fresh on every run, so new values apply right away.
+      The enums API caches them for up to 5 minutes; the frontend loads
+      them from there (viewConfig.js only holds a fallback list).
+    - Also add new values to schema/plants_v5_types.sql and
+      docs/data_dictionary/enums.yaml, then run
+      `python docs/data_dictionary/dictionary_tools.py check`.
 """
 
 import argparse
@@ -107,7 +106,7 @@ def main():
         password=creds["password"],
         connect_timeout=10,
     )
-    conn.autocommit = True  # Required: ALTER TYPE ... ADD VALUE cannot run inside a transaction block
+    conn.autocommit = True  # commit each value on its own, so one bad value doesn't undo the rest
 
     schema = "vswir_plants"
     print(f"Connected to {creds['host']}/{creds['dbname']} (env={args.env})")
