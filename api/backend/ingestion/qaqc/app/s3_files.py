@@ -23,6 +23,13 @@ BUCKET = os.environ["CONFIG_BUCKET"]
 
 BUNDLE_CONFIG_KEY = "ingestion/bundle_config.json"
 
+# pandas' default NA strings, minus 'N/A': that is a real enum value
+# (SUBPLOT_cover_method) and must not be read as a missing cell.
+CSV_NA_VALUES = [
+    "", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan",
+    "1.#IND", "1.#QNAN", "<NA>", "NA", "NULL", "NaN", "None", "n/a", "nan", "null",
+]
+
 
 @lru_cache(maxsize=1)
 def get_file_slots() -> dict:
@@ -78,7 +85,10 @@ def parse_files(raw: dict) -> dict:
             if slot == "plots":
                 parsed[slot] = _stringify_properties(gpd.read_file(io.BytesIO(raw[slot])))
             else:
-                parsed[slot] = pd.read_csv(io.BytesIO(raw[slot]), dtype=str).fillna("")
+                parsed[slot] = pd.read_csv(
+                    io.BytesIO(raw[slot]), dtype=str,
+                    keep_default_na=False, na_values=CSV_NA_VALUES,
+                ).fillna("")
         except Exception as e:
             raise ValueError(f"Failed to parse {slot}: {e}") from e
     return parsed
