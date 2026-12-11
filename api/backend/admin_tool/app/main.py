@@ -10,7 +10,7 @@ POOL_ID = os.environ['COGNITO_USER_POOL_ID']
 def handler(event, context):
     try:
         claims = get_claims(event)
-        require_admin(claims)
+        caller_groups = require_admin(claims)
 
         # HTTP API v2 uses requestContext.http.method instead of httpMethod
         method = event.get('requestContext', {}).get('http', {}).get('method')
@@ -18,6 +18,7 @@ def handler(event, context):
         username = path_params.get('username')
         group = path_params.get('group')
         body = json.loads(event.get('body') or '{}')
+        path = (event.get('rawPath') or '').rstrip('/')
 
         if method == 'GET' and not username:
             return list_users()
@@ -25,6 +26,8 @@ def handler(event, context):
             return create_user(body)
         if method == 'DELETE' and username and not group:
             return delete_user(username)
+        if method == 'POST' and username and path.endswith('/password'):
+            return reset_password(username, body, caller_groups)
         if method == 'POST' and username and not group:
             return add_to_group(username, body)
         if method == 'DELETE' and username and group:
@@ -117,3 +120,42 @@ def remove_from_group(username, group):
         GroupName=group
     )
     return respond(200, {'success': True})
+
+
+def reset_password(username, body, caller_groups):
+    """
+    Give the user a temporary password. Permanent=False puts them in
+    FORCE_CHANGE_PASSWORD, so the hosted login makes them choose a new one
+    on their next sign-in (same flow as a newly created user). No email is
+    sent; the admin passes the temporary password on themselves.
+    """
+    temporary_password = body.get('temporaryPassword')
+    if not temporary_password:
+        raise ValueError('temporaryPassword is required')
+
+    # Resetting someone's password lets you sign in as them, so only a
+    # superadmin may reset an admin or superadmin; admins reset regular users.
+    if 'superadmins' not in caller_groups:
+        try:
+            target = cognito.admin_list_groups_for_user(UserPoolId=POOL_ID, Username=username)
+        except cognito.exceptions.UserNotFoundException:
+            raise ValueError(f"User '{username}' not found")
+        target_groups = {g['GroupName'] for g in target.get('Groups', [])}
+        if target_groups & {'admins', 'superadmins'}:
+            raise PermissionError('Only superadmins can reset the password of an admin or superadmin')
+
+    try:
+        cognito.admin_set_user_password(
+            UserPoolId=POOL_ID,
+            Username=username,
+            Password=temporary_password,
+            Permanent=False,
+        )
+    except cognito.exceptions.InvalidPasswordException as e:
+        # e.g. too short / missing a symbol: surface Cognito's reason as a 400
+        raise ValueError(e.response['Error']['Message'])
+    except cognito.exceptions.UserNotFoundException:
+        raise ValueError(f"User '{username}' not found")
+
+    return respond(200, {'success': True, 'status': 'FORCE_CHANGE_PASSWORD'})
+

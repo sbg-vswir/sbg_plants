@@ -241,6 +241,10 @@ export const adminApi = {
 
   removeFromGroup: (username, group) =>
     client.delete(`/admin/users/${username}/groups/${group}`).then(r => r.data),
+
+  // Set a temporary password; the user must choose a new one at next sign-in.
+  resetPassword: (username, temporaryPassword) =>
+    client.post(`/admin/users/${encodeURIComponent(username)}/password`, { temporaryPassword }).then(r => r.data),
 };
 
 export async function submitIsofitRun(payload) {

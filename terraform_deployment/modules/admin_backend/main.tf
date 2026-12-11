@@ -41,7 +41,8 @@ resource "aws_iam_role_policy" "admin_users_cognito" {
         "cognito-idp:AdminCreateUser",
         "cognito-idp:AdminDeleteUser",
         "cognito-idp:AdminAddUserToGroup",
-        "cognito-idp:AdminRemoveUserFromGroup"
+        "cognito-idp:AdminRemoveUserFromGroup",
+        "cognito-idp:AdminSetUserPassword"
       ]
       Resource = var.cognito_user_pool_arn
     }]
@@ -144,3 +145,12 @@ resource "aws_apigatewayv2_route" "delete_admin_user_group" {
   authorizer_id      = local.authorizer_id
   authorization_type = "JWT"
 }
+
+resource "aws_apigatewayv2_route" "post_admin_user_password" {
+  api_id             = var.api_id
+  route_key          = "POST /admin/users/{username}/password"
+  target             = "integrations/${local.admin_lambda_integration_id}"
+  authorizer_id      = local.authorizer_id
+  authorization_type = "JWT"
+}
+

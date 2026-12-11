@@ -4,12 +4,15 @@ import {
   TableContainer, TableHead, TableRow, Paper, Chip, IconButton,
   Select, MenuItem, CircularProgress, Alert, TextField, FormGroup,
   FormControlLabel, Checkbox, Divider, Stack, useMediaQuery, useTheme,
-  Drawer,
+  Drawer, Dialog, DialogTitle, DialogContent, DialogActions, Tooltip, InputAdornment,
 } from '@mui/material';
 import {
   Delete as DeleteIcon,
   GroupAdd as GroupAddIcon,
   PersonAdd as PersonAddIcon,
+  LockReset as LockResetIcon,
+  ContentCopy as CopyIcon,
+  Autorenew as GenerateIcon,
 } from '@mui/icons-material';
 import Navbar from '../components/Navbar';
 import { useIsAdmin } from '../hooks/useIsAdmin';
@@ -26,6 +29,107 @@ const PASSWORD_REQUIREMENTS = [
 ];
 
 const EMPTY_FORM = { username: '', email: '', temporaryPassword: '', groups: ['users'] };
+
+// Random temporary password meeting the pool policy: 14 chars with at least
+// one upper, lower, digit and symbol (ambiguous characters like O/0/l/1 left out).
+function generateTempPassword(length = 14) {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnpqrstuvwxyz', '23456789', '!@#$%^&*?'];
+  const all = sets.join('');
+  const rand = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+  const chars = sets.map(s => s[rand(s.length)]);
+  while (chars.length < length) chars.push(all[rand(all.length)]);
+  for (let i = chars.length - 1; i > 0; i--) { const j = rand(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  return chars.join('');
+}
+
+function ResetPasswordDialog({ user, onClose, onDone }) {
+  const [password, setPassword] = useState(() => generateTempPassword());
+  const [saving, setSaving]     = useState(false);
+  const [error, setError]       = useState('');
+  const [done, setDone]         = useState(false);
+  const [copied, setCopied]     = useState(false);
+
+  async function handleReset() {
+    setSaving(true);
+    setError('');
+    try {
+      await adminApi.resetPassword(user.username, password);
+      setDone(true);
+      onDone(user.username);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function copy() {
+    navigator.clipboard?.writeText(password).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  }
+
+  return (
+    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Reset password: {user.username}</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} sx={{ mt: 0.5 }}>
+          {error && <Alert severity="error">{error}</Alert>}
+          {done ? (
+            <Alert severity="success">
+              Temporary password set. Send it to {user.email || user.username}; they'll be asked to
+              choose a new password when they next sign in. No email is sent automatically.
+            </Alert>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              Their current password stops working right away. They sign in with this temporary
+              password and must then choose a new one.
+            </Typography>
+          )}
+          <TextField
+            label="Temporary password"
+            size="small"
+            fullWidth
+            value={password}
+            disabled={done}
+            onChange={e => setPassword(e.target.value)}
+            inputProps={{ style: { fontFamily: 'monospace' } }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  {!done && (
+                    <Tooltip title="Generate another">
+                      <IconButton size="small" onClick={() => setPassword(generateTempPassword())}><GenerateIcon fontSize="small" /></IconButton>
+                    </Tooltip>
+                  )}
+                  <Tooltip title={copied ? 'Copied' : 'Copy'}>
+                    <IconButton size="small" onClick={copy}><CopyIcon fontSize="small" /></IconButton>
+                  </Tooltip>
+                </InputAdornment>
+              ),
+            }}
+          />
+          {!done && (
+            <Box sx={{ bgcolor: 'grey.50', border: '1px solid', borderColor: 'grey.200', borderRadius: 1, p: 1.5 }}>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5, fontWeight: 600 }}>
+                Password requirements
+              </Typography>
+              {PASSWORD_REQUIREMENTS.map(req => (
+                <Typography key={req} variant="caption" color="text.secondary" display="block">· {req}</Typography>
+              ))}
+            </Box>
+          )}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{done ? 'Close' : 'Cancel'}</Button>
+        {!done && (
+          <Button variant="contained" color="warning" onClick={handleReset} disabled={saving || !password}>
+            {saving ? 'Resetting…' : 'Reset password'}
+          </Button>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+}
 
 function GroupCell({ user, isSuperAdmin, groupPickerUser, selectedGroup, setGroupPickerUser, setSelectedGroup, handleAddToGroup, handleRemoveFromGroup, getAvailableGroupsForUser, canRemoveGroup }) {
   const availableGroups = getAvailableGroupsForUser(user);
@@ -98,6 +202,37 @@ function AdminPage() {
   const [formError, setFormError]         = useState('');
   const [creating, setCreating]           = useState(false);
   const [createSuccess, setCreateSuccess] = useState('');
+  const [resetUser, setResetUser]         = useState(null);
+
+  // Admins reset regular users; only superadmins can reset admins/superadmins
+  // (enforced in the backend too).
+  const canResetPassword = user =>
+    isSuperAdmin || !user.groups.some(g => g === 'admins' || g === 'superadmins');
+
+  function markForceChange(username) {
+    setUsers(u => u.map(x => x.username === username ? { ...x, status: 'FORCE_CHANGE_PASSWORD' } : x));
+  }
+
+  function actionButtons(user) {
+    return (
+      <>
+        {canResetPassword(user) && (
+          <Tooltip title="Reset password">
+            <IconButton size="small" onClick={() => setResetUser(user)}>
+              <LockResetIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
+        {isSuperAdmin && (
+          <Tooltip title="Delete user">
+            <IconButton size="small" color="error" onClick={() => handleDeleteUser(user.username)}>
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
+      </>
+    );
+  }
 
   useEffect(() => { loadUsers(); }, []);
 
@@ -224,11 +359,7 @@ function AdminPage() {
                             user.status === 'FORCE_CHANGE_PASSWORD' ? 'warning' : 'default'
                           }
                         />
-                        {isSuperAdmin && (
-                          <IconButton size="small" color="error" onClick={() => handleDeleteUser(user.username)}>
-                            <DeleteIcon fontSize="small" />
-                          </IconButton>
-                        )}
+                        {isAdmin && actionButtons(user)}
                       </Stack>
                     </Stack>
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
@@ -248,7 +379,7 @@ function AdminPage() {
                       <TableCell><strong>Email</strong></TableCell>
                       <TableCell><strong>Status</strong></TableCell>
                       <TableCell><strong>Groups</strong></TableCell>
-                      {isSuperAdmin && <TableCell align="right"><strong>Actions</strong></TableCell>}
+                      {isAdmin && <TableCell align="right"><strong>Actions</strong></TableCell>}
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -269,11 +400,9 @@ function AdminPage() {
                         <TableCell>
                           <GroupCell user={user} {...groupCellProps} />
                         </TableCell>
-                        {isSuperAdmin && (
-                          <TableCell align="right">
-                            <IconButton size="small" color="error" onClick={() => handleDeleteUser(user.username)}>
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
+                        {isAdmin && (
+                          <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                            {actionButtons(user)}
                           </TableCell>
                         )}
                       </TableRow>
@@ -283,6 +412,14 @@ function AdminPage() {
               </TableContainer>
             )}
           </Box>
+
+          {resetUser && (
+            <ResetPasswordDialog
+              user={resetUser}
+              onClose={() => setResetUser(null)}
+              onDone={markForceChange}
+            />
+          )}
 
           {/* ── Create user panel — bottom drawer ── */}
           {isAdmin && (
