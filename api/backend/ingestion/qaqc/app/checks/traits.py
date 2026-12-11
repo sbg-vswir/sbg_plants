@@ -17,6 +17,13 @@ Checks (in order):
                           (the production leaf_traits_unique key)
      Identical → reused (not staged again), different → error.
   5. Trait fields — trait, value, method, handling, units are all set or all blank.
+  5b. Value sanity — value and error must be real finite numbers:
+        - not -9999 (no-data fill) or another fill code like -8888
+        - not NaN / inf
+        - not negative, except isotope ratios (d13C, d15N) for value
+        - percentages within 0–100, ppm within 0–1,000,000,
+          dry mass fraction within 0–1
+      Rows that weren't measured should be left out, not filled with a code.
   6. Duplicate rows — (sample_name, plot_name, collection_date, trait, method,
                        handling, units) must be unique within the bundle.
                        A single leaf_traits row has no natural-key uniqueness
@@ -43,6 +50,18 @@ from app.db_refs import PLOT_EVENT_KEY, SAMPLE_KEY, LEAF_TRAIT_KEY
 CONFIG = load_config("traits")
 CONFIG["_file_name"] = "traits"
 
+# Fill codes used for "not measured" / "below detection" in source spreadsheets.
+NODATA_VALUES = {-9999.0, -8888.0}
+# Traits whose values can legitimately be negative (delta notation, permil).
+NEGATIVE_OK_TRAITS = {"d13C", "d15N"}
+# Upper bounds by unit, and by trait where the unit alone isn't enough.
+MAX_BY_UNITS = {
+    "percentage": 100.0,
+    "concentration in percent dry mass": 100.0,
+    "concentration in ppm": 1_000_000.0,
+}
+MAX_BY_TRAIT = {"dry mass fraction": 1.0}
+
 _DUP_KEY_COLS = ["sample_name", "plot_name", "collection_date", "trait", "method", "handling", "units"]
 
 PLOT_EVENT_COLS = {"plot_veg_type": "str", "subplot_cover_method": "str", "floristic_survey": "bool"}
@@ -67,6 +86,7 @@ def check(context: CheckContext) -> CheckResult:
     errors   += existing_errors
     warnings += existing_warnings
     errors += _check_trait_fields(df)
+    errors += _check_values(df)
     errors += _check_duplicate_rows(df)
     return CheckResult("traits", len(df), errors, warnings)
 
@@ -150,6 +170,45 @@ def _check_trait_fields(df: pd.DataFrame) -> list[dict]:
                 ),
             })
 
+    return errors
+
+
+def _check_values(df: pd.DataFrame) -> list[dict]:
+    """
+    value/error must be finite, not a fill code, non-negative (value: unless the
+    trait is an isotope ratio) and within the unit's range. Blank cells are
+    left to the other checks (blank value = sample-only row or a missing field).
+    One error per cell, so the report points at every row to fix.
+    """
+    import math
+
+    errors = []
+
+    def err(idx, col, msg):
+        errors.append({"file": "traits", "row": int(idx + 2), "column": col, "message": msg})
+
+    for idx, row in df.iterrows():
+        trait = str(row.get("trait", "")).strip()
+        units = str(row.get("units", "")).strip()
+        for col in ("value", "error"):
+            raw = str(row.get(col, "")).strip()
+            if raw == "":
+                continue
+            try:
+                v = float(raw.rstrip("%"))
+            except ValueError:
+                continue  # not a number: reported by the mechanical castability check
+            label = f"{col} {raw}" + (f" for trait '{trait}'" if trait else "")
+            if not math.isfinite(v):
+                err(idx, col, f"{label} is not a finite number; leave the row out instead")
+            elif v in NODATA_VALUES:
+                err(idx, col, f"{label} is a no-data fill code; remove this row instead of submitting it")
+            elif v < 0 and not (col == "value" and trait in NEGATIVE_OK_TRAITS):
+                err(idx, col, f"{label} is negative")
+            elif col == "value":
+                limit = MAX_BY_TRAIT.get(trait, MAX_BY_UNITS.get(units))
+                if limit is not None and v > limit:
+                    err(idx, col, f"{label} is above {limit:g} ({trait or units} can't exceed it)")
     return errors
 
 
