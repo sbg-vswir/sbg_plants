@@ -163,6 +163,13 @@ resource "aws_iam_role_policy" "qaqc" {
         Resource = ["${var.config_bucket_arn}/*"]
       },
       {
+        # Without ListBucket, S3 returns AccessDenied instead of NoSuchKey for a
+        # missing object, so partial bundles (a slot not uploaded) crash QAQC.
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket"]
+        Resource = [var.config_bucket_arn]
+      },
+      {
         Effect   = "Allow"
         Action   = ["s3:PutObject"]
         Resource = ["${var.config_bucket_arn}/*"]
