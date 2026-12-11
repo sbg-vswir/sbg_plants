@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 
 from app.query import build_query, execute_query
 from app.enum_config import get_frontend_key
@@ -9,16 +10,20 @@ logger.setLevel(logging.WARNING)
 
 
 _ENUMS_CACHE = None
+_ENUMS_CACHED_AT = 0.0
+# Short TTL: enum changes in the DB show up within a few minutes without a
+# redeploy, while page loads still mostly skip the DB.
+_CACHE_TTL_SECONDS = 300
 
 
 def _load_enums():
     """
     Query Postgres's enum catalog (via query.py) and group the results into
-    { frontend_key: [values...] }. Cached per warm Lambda container — enum
-    values change rarely, so there's no need to hit the DB on every request.
+    { frontend_key: [values...] }. Cached per warm Lambda container for
+    _CACHE_TTL_SECONDS.
     """
-    global _ENUMS_CACHE
-    if _ENUMS_CACHE is not None:
+    global _ENUMS_CACHE, _ENUMS_CACHED_AT
+    if _ENUMS_CACHE is not None and time.monotonic() - _ENUMS_CACHED_AT < _CACHE_TTL_SECONDS:
         return _ENUMS_CACHE
 
     sql, params = build_query()
@@ -32,6 +37,7 @@ def _load_enums():
         enums.setdefault(key, []).append(label)
 
     _ENUMS_CACHE = enums
+    _ENUMS_CACHED_AT = time.monotonic()
     return enums
 
 

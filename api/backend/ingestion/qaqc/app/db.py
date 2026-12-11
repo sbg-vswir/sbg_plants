@@ -27,17 +27,13 @@ def _get_secret() -> dict:
     return json.loads(resp["SecretString"])
 
 
-_enums_cache = None
-
 def load_enums(conn=None) -> dict:
     """
     Load all enum values from the production DB into a dict.
     Returns { enum_name: set(values) }
-    Cached per Lambda invocation.
+    Read fresh on every QAQC run (one small catalog query) so enum changes in
+    the DB apply right away, with no redeploy or cold start.
     """
-    global _enums_cache
-    if _enums_cache is not None:
-        return _enums_cache
     if conn is None:
         conn = get_connection()
     rows = conn.execute(text("""
@@ -52,5 +48,4 @@ def load_enums(conn=None) -> dict:
     enums = {}
     for typname, label in rows:
         enums.setdefault(typname, set()).add(label)
-    _enums_cache = enums
     return enums
