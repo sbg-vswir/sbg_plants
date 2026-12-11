@@ -355,7 +355,8 @@ export const ingestApi = {
   rejectBatch: (batchId) =>
     client.post(`/ingest/${batchId}/reject`).then(r => r.data),
 
-  // Replace a single file slot on a QAQC_FAIL batch via presigned S3 URL
+  // Replace a single file slot on any not-yet-promoted batch via presigned S3 URL.
+  // The backend marks the batch FILES_CHANGED and clears its staged rows.
   replaceFile: async (batchId, slot, file) => {
     // 1. Get a presigned PUT URL for this slot
     const { upload_url } = await client.get(`/ingest/${batchId}/file/${slot}/upload-url`).then(r => r.data);
@@ -371,12 +372,12 @@ export const ingestApi = {
     return { slot, replaced: true };
   },
 
-  // Re-trigger QAQC on a QAQC_FAIL batch after files have been corrected
+  // Re-trigger QAQC on any not-yet-promoted batch (e.g. after replacing files)
   recheckBatch: (batchId) =>
     client.post(`/ingest/${batchId}/recheck`).then(r => r.data),
 
   // Permanently delete a batch — removes S3 files and the DynamoDB record.
-  // Only allowed for QAQC_PASS / QAQC_FAIL / REJECTED batches (enforced server-side).
+  // Only allowed for QAQC_PASS / QAQC_FAIL / REJECTED / FILES_CHANGED batches (enforced server-side).
   deleteBatch: (batchId) =>
     client.delete(`/ingest/${batchId}`).then(r => r.data),
 };

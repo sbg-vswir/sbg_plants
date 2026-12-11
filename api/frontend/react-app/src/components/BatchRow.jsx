@@ -21,12 +21,17 @@ export const STATUS_CHIP = {
   QAQC_FAIL:    { color: 'error',    label: 'QAQC Fail' },
   PROMOTED:     { color: 'success',  label: 'Promoted' },
   REJECTED:     { color: 'default',  label: 'Rejected' },
+  FILES_CHANGED:{ color: 'warning',  label: 'Files changed — recheck' },
 };
 
 // Mirrors NON_DELETABLE_STATUSES in ingest_trigger/app/main.py — PENDING/
 // QAQC_RUNNING (avoids a race with the fire-and-forget QAQC lambda) and
 // PROMOTED (keep the audit trail of what made it to production).
-const DELETABLE_STATUSES = new Set(['QAQC_PASS', 'QAQC_FAIL', 'REJECTED']);
+const DELETABLE_STATUSES = new Set(['QAQC_PASS', 'QAQC_FAIL', 'REJECTED', 'FILES_CHANGED']);
+
+// Mirrors REPLACEABLE_STATUSES in ingest_trigger/app/main.py: anything not yet
+// promoted and not mid-QAQC can have files replaced and be rechecked.
+const REPLACEABLE_STATUSES = new Set(['QAQC_PASS', 'QAQC_FAIL', 'REJECTED', 'FILES_CHANGED']);
 
 export default function BatchRow({ batch, fileSlots, onApprove, onReject, onDelete, onBatchUpdate }) {
   const [expanded, setExpanded]           = useState(false);
@@ -37,6 +42,7 @@ export default function BatchRow({ batch, fileSlots, onApprove, onReject, onDele
   const chip     = STATUS_CHIP[batch.status] ?? { color: 'default', label: batch.status };
   const isActive = batch.status === 'PENDING' || batch.status === 'QAQC_RUNNING';
   const isFail   = batch.status === 'QAQC_FAIL';
+  const canReplace = REPLACEABLE_STATUSES.has(batch.status);
 
   // A report exists once QAQC has completed (QAQC_PASS/QAQC_FAIL, and the
   // downstream PROMOTED/REJECTED states which carry the same report
@@ -88,6 +94,8 @@ export default function BatchRow({ batch, fileSlots, onApprove, onReject, onDele
 
   function handleReplaced(slot) {
     setReplacedSlots(prev => new Set([...prev, slot]));
+    // The backend has marked the batch FILES_CHANGED (approval blocked until rechecked).
+    if (batch.status !== 'FILES_CHANGED') onBatchUpdate({ ...batch, status: 'FILES_CHANGED' });
   }
 
   function handleRecheck() {
@@ -189,13 +197,15 @@ export default function BatchRow({ batch, fileSlots, onApprove, onReject, onDele
                 report={displayReport}
                 loading={hasReport && expanded && !fullReport && !!(batch.qaqc_report_presigned_url || batch.qaqc_report_s3_key)}
               />
-              {isFail && (
+              {canReplace && (
                 <>
                   <Divider />
                   <ResubmitPanel
                     batchId={batch.batch_id}
+                    status={batch.status}
                     fileSlots={fileSlots}
                     failingFiles={failingFiles}
+                    replacedSlots={replacedSlots}
                     onReplaced={handleReplaced}
                     onRecheck={handleRecheck}
                   />

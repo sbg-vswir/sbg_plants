@@ -15,7 +15,7 @@ const DEFAULT_FILE_SLOTS = [
   { key: 'doi',               label: 'DOIs',                accept: '.csv' },
 ];
 
-export default function ResubmitPanel({ batchId, fileSlots, failingFiles, onReplaced, onRecheck }) {
+export default function ResubmitPanel({ batchId, status, fileSlots, failingFiles, replacedSlots = new Set(), onReplaced, onRecheck }) {
   const theme   = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [replacements, setReplacements] = useState({});
@@ -61,9 +61,16 @@ export default function ResubmitPanel({ batchId, fileSlots, failingFiles, onRepl
 
   return (
     <Box sx={{ p: 2, bgcolor: 'grey.50', borderTop: '1px solid', borderColor: 'divider' }}>
-      <Typography variant="subtitle2" sx={{ mb: 1.5 }}>
-        Replace corrected files
+      <Typography variant="subtitle2" sx={{ mb: status === 'QAQC_FAIL' ? 1.5 : 0.5 }}>
+        {status === 'QAQC_FAIL' ? 'Replace corrected files' : 'Replace files'}
       </Typography>
+      {status !== 'QAQC_FAIL' && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+          {status === 'FILES_CHANGED'
+            ? 'Files were replaced since the last check. Recheck the bundle before it can be approved.'
+            : 'Replacing a file clears this batch from staging; it can be approved again after a passing recheck.'}
+        </Typography>
+      )}
 
       <Stack spacing={1.5} sx={{ mb: 2 }}>
         {fileSlots.map(slot => {
@@ -77,6 +84,9 @@ export default function ResubmitPanel({ batchId, fileSlots, failingFiles, onRepl
                   sx={{ minWidth: isMobile ? 'unset' : 160, fontWeight: hasFail ? 600 : 400, color: hasFail ? 'error.main' : 'text.secondary' }}
                 >
                   {slotDef.label}{hasFail && ' *'}
+                  {replacedSlots.has(slot) && (
+                    <Chip label="replaced" size="small" color="success" variant="outlined" sx={{ ml: 1, height: 18 }} />
+                  )}
                 </Typography>
                 <input
                   ref={el => { inputRefs.current[slot] = el; }}

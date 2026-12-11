@@ -131,16 +131,47 @@ def get_qaqc_report_presigned_url(s3_key: str) -> str:
     )
 
 
-def reset_batch_for_recheck(batch_id: str) -> None:
-    """Reset a QAQC_FAIL batch status back to PENDING so it can be re-checked."""
+def _set_status_if(batch_id: str, new_status: str, expected_status: str) -> None:
+    """
+    Set the batch status, but only if it is still expected_status. Guards
+    against a promotion/rejection/QAQC run landing between our read and write
+    (raises ConditionalCheckFailedException, which the caller turns into a 409).
+    """
     dynamodb.update_item(
         TableName=JOB_TABLE,
         Key={"job_id": {"S": batch_id}},
-        UpdateExpression="SET #s = :s",
+        UpdateExpression="SET #s = :new",
+        ConditionExpression="#s = :expected",
         ExpressionAttributeNames={"#s": "status"},
-        ExpressionAttributeValues={":s": {"S": "PENDING"}},
+        ExpressionAttributeValues={":new": {"S": new_status}, ":expected": {"S": expected_status}},
     )
-    logger.info("Reset batch_id=%s to PENDING for recheck", batch_id)
+
+
+def mark_files_changed(batch_id: str, expected_status: str) -> None:
+    """
+    A file was replaced since the last QAQC run: block approval (promotion only
+    accepts QAQC_PASS) and drop the staged rows, which no longer match the
+    files. QAQC re-stages everything on the next passing recheck.
+    """
+    _set_status_if(batch_id, "FILES_CHANGED", expected_status)
+    purge_staging(batch_id)
+    logger.info("batch_id=%s marked FILES_CHANGED (was %s), staging purged", batch_id, expected_status)
+
+
+def reset_batch_for_recheck(batch_id: str, expected_status: str) -> None:
+    """
+    Set the batch back to PENDING (only if still expected_status), then purge
+    its staged rows, so a recheck that fails doesn't leave the previous run's
+    rows sitting in staging. The purge is best-effort: QAQC purges again
+    before loading on a pass, and the caller must still invoke QAQC so the
+    batch can't get stuck in PENDING.
+    """
+    _set_status_if(batch_id, "PENDING", expected_status)
+    try:
+        purge_staging(batch_id)
+    except Exception:
+        logger.exception("Staging purge failed before recheck of batch_id=%s; continuing", batch_id)
+    logger.info("Reset batch_id=%s to PENDING for recheck (was %s)", batch_id, expected_status)
 
 
 def delete_batch(batch_id: str) -> None:

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ingestApi } from '../utils/api';
 
-const TERMINAL_STATUSES = new Set(['QAQC_PASS', 'QAQC_FAIL', 'PROMOTED', 'REJECTED']);
+const TERMINAL_STATUSES = new Set(['QAQC_PASS', 'QAQC_FAIL', 'PROMOTED', 'REJECTED', 'FILES_CHANGED']);
 const POLL_INTERVAL_MS  = 5000;
 
 /**

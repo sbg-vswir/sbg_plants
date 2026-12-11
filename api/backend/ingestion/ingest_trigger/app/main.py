@@ -14,6 +14,7 @@ from app.store import (
     get_batch,
     get_qaqc_report_presigned_url,
     reset_batch_for_recheck,
+    mark_files_changed,
     delete_batch,
 )
 
@@ -28,6 +29,15 @@ logger = logging.getLogger(__name__)
 #   PROMOTED — already merged into production; deleting the record would
 #     lose the audit trail of what data was promoted.
 NON_DELETABLE_STATUSES = {"PENDING", "QAQC_RUNNING", "PROMOTED"}
+
+# Any batch that isn't promoted and isn't being checked right now can have its
+# files replaced and be rechecked. FILES_CHANGED = a file was replaced since
+# the last QAQC run; it can't be approved until a recheck passes.
+REPLACEABLE_STATUSES = {"QAQC_FAIL", "QAQC_PASS", "REJECTED", "FILES_CHANGED"}
+
+
+def _is_condition_failure(e: Exception) -> bool:
+    return getattr(e, "response", {}).get("Error", {}).get("Code") == "ConditionalCheckFailedException"
 
 
 def lambda_handler(event, context):
@@ -187,9 +197,9 @@ def handle_get_replace_url(batch_id: str, slot: str) -> dict:
         return respond(404, {"message": "Batch not found"})
 
     status = batch.get("status")
-    if status != "QAQC_FAIL":
+    if status not in REPLACEABLE_STATUSES:
         return respond(409, {
-            "message": f"Files can only be replaced on a QAQC_FAIL batch (current status: {status})"
+            "message": f"Files can't be replaced on a {status} batch (only before promotion, and not while QAQC is running)"
         })
 
     try:
@@ -199,6 +209,16 @@ def handle_get_replace_url(batch_id: str, slot: str) -> dict:
     except Exception:
         logger.exception("Failed to generate replace URL for slot '%s' batch_id=%s", slot, batch_id)
         return respond(500, {"message": "Failed to generate upload URL"})
+
+    # The staged data no longer matches the files: block approval until rechecked.
+    if status != "FILES_CHANGED":
+        try:
+            mark_files_changed(batch_id, status)
+        except Exception as e:
+            if _is_condition_failure(e):
+                return respond(409, {"message": "The batch changed status meanwhile; refresh and try again"})
+            logger.exception("Failed to mark batch_id=%s FILES_CHANGED", batch_id)
+            return respond(500, {"message": "Failed to prepare the batch for a file replacement"})
 
     return respond(200, {"upload_url": url, "slot": slot, "batch_id": batch_id})
 
@@ -215,15 +235,17 @@ def handle_recheck(batch_id: str) -> dict:
         return respond(404, {"message": "Batch not found"})
 
     status = batch.get("status")
-    if status != "QAQC_FAIL":
+    if status not in REPLACEABLE_STATUSES:
         return respond(409, {
-            "message": f"Only QAQC_FAIL batches can be rechecked (current status: {status})"
+            "message": f"A {status} batch can't be rechecked (only before promotion, and not while QAQC is running)"
         })
 
     try:
-        reset_batch_for_recheck(batch_id)
+        reset_batch_for_recheck(batch_id, status)
         invoke_qaqc(batch_id)
-    except Exception:
+    except Exception as e:
+        if _is_condition_failure(e):
+            return respond(409, {"message": "The batch changed status meanwhile; refresh and try again"})
         logger.exception("Failed to trigger recheck for batch_id=%s", batch_id)
         return respond(500, {"message": "Failed to trigger recheck"})
 
