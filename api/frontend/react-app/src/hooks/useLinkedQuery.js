@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { fetchLinkedQuery, fetchLinkedQueryAll } from '../utils/api';
 import { toRanges, sensorKey } from '../utils/helpers';
 import { useSchema } from '../context/SchemaContext';
@@ -11,7 +11,7 @@ export function useLinkedQuery() {
   // -------------------------------------------------------------------------
   // Filter state
   // -------------------------------------------------------------------------
-  const [campaignName, setCampaignName]     = useState('');
+  const [campaignName, setCampaignName]     = useState([]);
   const [geojsonContent, setGeojsonContent] = useState(null);
   const [geojsonIsDrawn, setGeojsonIsDrawn] = useState(false);
   const [traitFilters, setTraitFilters]     = useState({
@@ -78,13 +78,21 @@ export function useLinkedQuery() {
   // -------------------------------------------------------------------------
   const [selectedPlotId, setSelectedPlotId] = useState(null);
 
-  const selectedTraits = selectedPlotId
+  // Cached so other state changes don't re-filter every trait and granule.
+  const selectedTraits = useMemo(() => (selectedPlotId
     ? traits.filter(t => t.plot_id === selectedPlotId)
-    : [];
+    : []), [traits, selectedPlotId]);
 
-  const selectedGranules = selectedPlotId
+  // Name of the selected plot, from the plot itself (it may have no traits).
+  const selectedPlotName = useMemo(() => {
+    if (selectedPlotId == null) return null;
+    const f = plots?.features?.find(ft => (ft.properties?.plot_id ?? ft.properties?.id) === selectedPlotId);
+    return f?.properties?.plot_name ?? null;
+  }, [plots, selectedPlotId]);
+
+  const selectedGranules = useMemo(() => (selectedPlotId
     ? granules.filter(g => Array.isArray(g.plot_ids) && g.plot_ids.includes(selectedPlotId))
-    : [];
+    : []), [granules, selectedPlotId]);
 
   // -------------------------------------------------------------------------
   // Build query payload
@@ -92,7 +100,7 @@ export function useLinkedQuery() {
   const _buildPayload = useCallback((overrideOffset = offset) => {
     const payload = { limit, offset: overrideOffset };
 
-    if (campaignName) payload.campaign_name = campaignName;
+    if (campaignName.length) payload.campaign_name = campaignName;
     if (geojsonContent) payload.geojson = geojsonContent;
 
     const tf = {};
@@ -178,7 +186,7 @@ export function useLinkedQuery() {
 
   const handleReset = useCallback(() => {
     // Filters
-    setCampaignName('');
+    setCampaignName([]);
     setGeojsonContent(null);
     setGeojsonIsDrawn(false);
     setTraitFilters({
@@ -368,7 +376,7 @@ export function useLinkedQuery() {
 
     // Selected plot
     selectedPlotId, setSelectedPlotId,
-    selectedTraits, selectedGranules,
+    selectedTraits, selectedGranules, selectedPlotName,
 
     // Map
     mapData,

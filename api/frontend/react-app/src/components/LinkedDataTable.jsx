@@ -8,6 +8,7 @@ import {
   ExpandLess as ExpandLessIcon,
   ExpandMore as ExpandMoreIcon,
 } from '@mui/icons-material';
+import CtrlScrollBox from './CtrlScrollBox';
 
 function LinkedDataTable({ traits, granules, totalTraits, totalGranules }) {
   const [tab, setTab]           = useState(0);
@@ -69,7 +70,7 @@ function TraitsTab({ traits }) {
   ];
 
   return (
-    <Box sx={{ overflowX: 'auto', maxHeight: 480, overflowY: 'auto' }}>
+    <CtrlScrollBox sx={{ overflowX: 'auto', maxHeight: 480, overflowY: 'auto' }}>
       <Table size="small" stickyHeader>
         <TableHead>
           <TableRow>
@@ -100,13 +101,13 @@ function TraitsTab({ traits }) {
           ))}
         </TableBody>
       </Table>
-    </Box>
+    </CtrlScrollBox>
   );
 }
 
 function GranulesTab({ granules }) {
   return (
-    <Box sx={{ overflowX: 'auto', maxHeight: 480, overflowY: 'auto' }}>
+    <CtrlScrollBox sx={{ overflowX: 'auto', maxHeight: 480, overflowY: 'auto' }}>
       <Table size="small" stickyHeader>
         <TableHead>
           <TableRow>
@@ -138,8 +139,8 @@ function GranulesTab({ granules }) {
           ))}
         </TableBody>
       </Table>
-    </Box>
+    </CtrlScrollBox>
   );
 }
 
-export default LinkedDataTable;
+export default React.memo(LinkedDataTable);

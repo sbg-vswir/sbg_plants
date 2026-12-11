@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, startTransition } from 'react';
 import { Paper, Typography, Box, Stack, Chip, IconButton, Collapse, Tooltip } from '@mui/material';
 import { Map as MapIcon, ExpandMore as ExpandMoreIcon, ExpandLess as ExpandLessIcon } from '@mui/icons-material';
 import { MapContainer, TileLayer, GeoJSON, useMap, ScaleControl } from 'react-leaflet';
@@ -65,77 +65,203 @@ function MapUpdater({ mapData, center, zoom, recenterTrigger }) {
   return null;
 }
 
-// FeatureClickHandler — circle markers that scale with zoom + polygons at high zoom.
-function FeatureClickHandler({ mapData, onFeatureClick, resultKey }) {
-  const map = useMap();
-  const polyLayerRef   = useRef(null);
-  const markerLayerRef = useRef(null);
+// Ray-casting point-in-polygon on [lng, lat] rings (first ring = outer, rest = holes).
+function pointInRings(lng, lat, rings) {
+  let inside = false;
+  rings.forEach((ring, ri) => {
+    let inRing = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inRing = !inRing;
+    }
+    if (ri === 0) inside = inRing;
+    else if (inRing) inside = false;
+  });
+  return inside;
+}
 
-  const getRadius = (zoom) => Math.max(4, Math.min(14, zoom - 4));
+function geometryContains(geom, lng, lat) {
+  if (!geom) return false;
+  if (geom.type === 'Polygon')      return pointInRings(lng, lat, geom.coordinates);
+  if (geom.type === 'MultiPolygon') return geom.coordinates.some(rings => pointInRings(lng, lat, rings));
+  return false;
+}
+
+// Plot shapes: every shape of a plot (one per granule it was delineated on) as a
+// black dotted outline. No fill, so stacked shapes don't turn into a solid blob.
+const POLY_STYLE       = { weight: 1.5, color: '#000', opacity: 1, dashArray: '2 3', fill: false };
+const POLY_HOVER_STYLE = { weight: 2.5 };
+// Zoomed out, plots can be a pixel or two wide; a click this close still counts.
+const CLICK_TOLERANCE_PX = 5;
+// Halo: see-through light-blue dot under each plot so small plots stay visible.
+// Drawn below the shapes so it never hides them; radius grows with zoom.
+const HALO_STYLE       = { weight: 1, color: palette.secondary.main, fillColor: palette.secondary.main, fillOpacity: 0.35, interactive: true };
+const HALO_HOVER_FILL  = 0.55;
+const haloRadius = (zoom) => Math.max(4, Math.min(14, zoom - 4));
+
+// Selected plot: thicker dotted outlines with a dark-blue fill.
+const SELECTED_STYLE = { weight: 2.5, color: '#000', opacity: 1, dashArray: '2 3', fill: true, fillColor: palette.primary.main, fillOpacity: 0.25 };
+
+// FeatureClickHandler — all of a plot's shapes (dotted) + one light-blue halo per plot,
+// and click handling.
+// A click selects the plot under the cursor; when several plots are under it,
+// onMultiHit opens a small picker listing them instead.
+function FeatureClickHandler({ mapData, onFeatureClick, onMultiHit, highlightRef, selectedPlotId, resultKey }) {
+  const map = useMap();
+  const polyLayerRef = useRef(null);
+  const haloLayerRef = useRef(null);
+  const plotsRef     = useRef(new Map());
+  const selectedRef  = useRef(selectedPlotId);
+  selectedRef.current = selectedPlotId;
 
   useEffect(() => {
     if (!onFeatureClick || !mapData?.features?.length) return;
 
-    if (polyLayerRef.current)   { map.removeLayer(polyLayerRef.current);   polyLayerRef.current   = null; }
-    if (markerLayerRef.current) { map.removeLayer(markerLayerRef.current); markerLayerRef.current = null; }
+    if (polyLayerRef.current) { map.removeLayer(polyLayerRef.current); polyLayerRef.current = null; }
+    if (haloLayerRef.current) { map.removeLayer(haloLayerRef.current); haloLayerRef.current = null; }
 
-    // Polygon layer — only visible at zoom >= 13
-    const polyLayer = L.geoJSON(mapData, {
-      style: { weight: 1, color: palette.primary.main, fillColor: palette.primary.main, fillOpacity: 0.2 },
-      onEachFeature: (feature, layer) => {
-        const plotId = feature.properties?.plot_id ?? feature.properties?.id;
-        layer.on('click',     () => { if (plotId != null) onFeatureClick(plotId); });
-        layer.on('mouseover', () => layer.setStyle({ weight: 2, fillOpacity: 0.5 }));
-        layer.on('mouseout',  () => layer.setStyle({ weight: 1, fillOpacity: 0.25 }));
-      },
-    });
-    if (map.getZoom() >= 13) polyLayer.addTo(map);
-    polyLayerRef.current = polyLayer;
-
-    // Circle markers — always visible, radius scales with zoom
-    const markerGroup = L.featureGroup();
+    // Group the shapes by plot: plotId -> { plotId, properties, features: [], layer, halo, center }
+    const plots = new Map();
     mapData.features.forEach((feature) => {
       const plotId = feature.properties?.plot_id ?? feature.properties?.id;
-      try {
-        const centroid = L.geoJSON(feature).getBounds().getCenter();
-        const marker = L.circleMarker(centroid, {
-          radius:      getRadius(map.getZoom()),
-          weight:      1.5,
-          color:       palette.secondary.main,
-          fillColor:   palette.secondary.main,
-          fillOpacity: 0.5,
-        });
-        marker.on('click',     () => { if (plotId != null) onFeatureClick(plotId); });
-        marker.on('mouseover', () => marker.setStyle({ fillOpacity: 0.3, radius: getRadius(map.getZoom()) + 3 }));
-        marker.on('mouseout',  () => marker.setStyle({ fillOpacity: 0.75, radius: getRadius(map.getZoom()) }));
-        markerGroup.addLayer(marker);
-      } catch { /* skip */ }
+      if (plotId == null || !feature.geometry) return;
+      if (!plots.has(plotId)) plots.set(plotId, { plotId, properties: feature.properties || {}, features: [] });
+      plots.get(plotId).features.push(feature);
     });
-    markerGroup.addTo(map);
-    markerGroup.bringToFront();
-    markerLayerRef.current = markerGroup;
+    plotsRef.current = plots;
 
-    // Update radius + polygon visibility on zoom
+    // Don't bringToFront() on hover: re-ordering the shape under the cursor makes the
+    // browser fire mouseout/mouseover again, which loops and swallows clicks.
+    const hoverPlot = (e, on) => {
+      const base = e.plotId === selectedRef.current ? SELECTED_STYLE : POLY_STYLE;
+      e.layer?.setStyle(on ? { ...base, ...POLY_HOVER_STYLE } : base);
+      e.halo?.setStyle({
+        fillOpacity: on ? HALO_HOVER_FILL : HALO_STYLE.fillOpacity,
+        radius:      haloRadius(map.getZoom()) + (on ? 3 : 0),
+      });
+    };
+
+    const polyLayer = L.featureGroup();
+    const haloGroup = L.featureGroup();
+    plots.forEach((e) => {
+      const label = plotLabel(e.properties, e.plotId);
+      const layer = L.geoJSON({ type: 'FeatureCollection', features: e.features }, { style: POLY_STYLE });
+      layer.bindTooltip(label, { sticky: true, direction: 'top', offset: [0, -8] });
+      layer.on('mouseover', () => hoverPlot(e, true));
+      layer.on('mouseout',  () => hoverPlot(e, false));
+      polyLayer.addLayer(layer);
+      e.layer = layer;
+      try {
+        e.center = layer.getBounds().getCenter();
+        const halo = L.circleMarker(e.center, { ...HALO_STYLE, radius: haloRadius(map.getZoom()) });
+        halo.bindTooltip(label, { direction: 'top', offset: [0, -8] });
+        halo.on('mouseover', () => hoverPlot(e, true));
+        halo.on('mouseout',  () => hoverPlot(e, false));
+        haloGroup.addLayer(halo);
+        e.halo = halo;
+      } catch { /* no bounds (empty geometry) */ }
+    });
+
+    // Halos first, shapes on top.
+    haloGroup.addTo(map);
+    polyLayer.addTo(map);
+    polyLayer.bringToFront();
+    haloLayerRef.current = haloGroup;
+    polyLayerRef.current = polyLayer;
+
+    // Lets the picker highlight a plot while its row is hovered.
+    if (highlightRef) {
+      highlightRef.current = (plotId, on) => { const e = plots.get(plotId); if (e) hoverPlot(e, on); };
+    }
+
+    // Is the click inside one of the plot's shapes, or within a few pixels of a tiny one?
+    const hitsFeature = (feature, lat, lng, clickPt) => {
+      if (geometryContains(feature.geometry, lng, lat)) return true;
+      const b  = L.geoJSON(feature).getBounds();
+      const nw = map.latLngToContainerPoint(b.getNorthWest());
+      const se = map.latLngToContainerPoint(b.getSouthEast());
+      return clickPt.x >= nw.x - CLICK_TOLERANCE_PX && clickPt.x <= se.x + CLICK_TOLERANCE_PX
+          && clickPt.y >= nw.y - CLICK_TOLERANCE_PX && clickPt.y <= se.y + CLICK_TOLERANCE_PX
+          && (se.x - nw.x < 2 * CLICK_TOLERANCE_PX || se.y - nw.y < 2 * CLICK_TOLERANCE_PX);
+    };
+
+    // One click handler for the whole map: collect every plot under the cursor.
+    const onClick = (ev) => {
+      const { lat, lng } = ev.latlng;
+      const clickPt = ev.containerPoint;
+      const r = haloRadius(map.getZoom()) + 2;
+      const hits = [];
+      plots.forEach((e) => {
+        const onHalo  = e.center && map.latLngToContainerPoint(e.center).distanceTo(clickPt) <= r;
+        const onShape = onHalo || e.features.some(f => hitsFeature(f, lat, lng, clickPt));
+        if (onShape) hits.push(e);
+      });
+      if (hits.length === 0) { onMultiHit?.(null); return; }
+      if (hits.length === 1 || !onMultiHit) { onMultiHit?.(null); startTransition(() => onFeatureClick(hits[0].plotId)); return; }
+      onMultiHit({
+        x: clickPt.x,
+        y: clickPt.y,
+        plots: hits.map(e => ({ plotId: e.plotId, properties: e.properties })),
+      });
+    };
+    map.on('click', onClick);
+
+    // The picker is placed in screen pixels, so close it when the map moves.
+    const closePicker = () => onMultiHit?.(null);
+    map.on('movestart zoomstart', closePicker);
+
+    // Halo radius follows zoom; keep shapes above halos.
     const onZoom = () => {
-      const zoom = map.getZoom();
-      const r = getRadius(zoom);
-      markerGroup.eachLayer(m => m.setRadius(r));
-      if (zoom >= 13) {
-        if (!map.hasLayer(polyLayer)) polyLayer.addTo(map);
-      } else {
-        if (map.hasLayer(polyLayer)) map.removeLayer(polyLayer);
-      }
-      markerGroup.bringToFront();
+      const rr = haloRadius(map.getZoom());
+      haloGroup.eachLayer(h => h.setRadius(rr));
+      polyLayer.bringToFront();
     };
     map.on('zoomend', onZoom);
 
     return () => {
+      map.off('click', onClick);
+      map.off('movestart zoomstart', closePicker);
       map.off('zoomend', onZoom);
-      if (polyLayerRef.current)   { map.removeLayer(polyLayerRef.current);   polyLayerRef.current   = null; }
-      if (markerLayerRef.current) { map.removeLayer(markerLayerRef.current); markerLayerRef.current = null; }
+      if (highlightRef) highlightRef.current = null;
+      plotsRef.current = new Map();
+      if (polyLayerRef.current) { map.removeLayer(polyLayerRef.current); polyLayerRef.current = null; }
+      if (haloLayerRef.current) { map.removeLayer(haloLayerRef.current); haloLayerRef.current = null; }
     };
   }, [mapData, onFeatureClick, resultKey, map]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Selected plot: emphasize its shapes.
+  useEffect(() => {
+    const e = selectedPlotId != null ? plotsRef.current.get(selectedPlotId) : null;
+    if (!e) return;
+    e.layer?.setStyle(SELECTED_STYLE);
+    return () => e.layer?.setStyle(POLY_STYLE);
+  }, [selectedPlotId, mapData, resultKey, map]);
+
+  return null;
+}
+
+// CtrlScrollZoom — the scroll wheel scrolls the page; Ctrl/⌘ + wheel (or a
+// trackpad pinch, which browsers send as ctrl+wheel) zooms the map.
+// Plain wheel over the map calls onHint so the page can show a tip.
+function CtrlScrollZoom({ onHint }) {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    let last = 0;
+    const onWheel = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) { onHint?.(); return; }
+      e.preventDefault();               // stop the browser's own page zoom
+      const now = Date.now();
+      if (now - last < 120) return;      // one zoom step per notch, not per event
+      last = now;
+      const delta = e.deltaY < 0 ? 1 : -1;
+      const zoom  = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), map.getZoom() + delta));
+      map.setZoomAround(map.mouseEventToContainerPoint(e), zoom);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [map, onHint]);
   return null;
 }
 
@@ -217,6 +343,66 @@ function DrawControl({ onShapeDrawn, clearRef, showRef }) {
   return null;
 }
 
+// PlotPicker — small gray context-menu style list of the plots under a click.
+const PICKER_WIDTH = 240;
+function plotLabel(props, plotId) {
+  return props.plot_name || `Plot ${plotId}`;
+}
+function plotSubLabel(props) {
+  return [props.campaign_name, props.plot_method, props.site_id].filter(Boolean).join(' · ');
+}
+function PlotPicker({ picker, containerRef, onPick, onClose, highlightRef }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  // Keep the menu inside the map: flip left/up when it would overflow.
+  const box = containerRef.current?.getBoundingClientRect();
+  const maxH = 260;
+  let left = picker.x + 6;
+  let top  = picker.y + 6;
+  if (box) {
+    if (left + PICKER_WIDTH > box.width) left = Math.max(4, picker.x - PICKER_WIDTH - 6);
+    if (top + maxH > box.height) top = Math.max(4, box.height - maxH - 4);
+  }
+
+  return (
+    <Box
+      onMouseDown={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+      sx={{
+        position: 'absolute', left, top, zIndex: 1100, width: PICKER_WIDTH, maxHeight: maxH,
+        overflowY: 'auto', bgcolor: '#f0f0f0', border: '1px solid #a0a0a0',
+        boxShadow: '2px 2px 6px rgba(0,0,0,0.35)', py: 0.5, fontSize: 12,
+      }}
+    >
+      <Box sx={{ px: 1.25, py: 0.25, color: '#555', fontSize: 11, borderBottom: '1px solid #c8c8c8', mb: 0.25 }}>
+        {picker.plots.length} plots here
+      </Box>
+      {picker.plots.map(({ plotId, properties }) => (
+        <Box
+          key={plotId}
+          onClick={() => { highlightRef.current?.(plotId, false); onPick(plotId); }}
+          onMouseEnter={() => highlightRef.current?.(plotId, true)}
+          onMouseLeave={() => highlightRef.current?.(plotId, false)}
+          sx={{ px: 1.25, py: 0.4, cursor: 'default', '&:hover': { bgcolor: '#d6d6d6' } }}
+        >
+          <Box sx={{ color: '#111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {plotLabel(properties, plotId)}
+          </Box>
+          {plotSubLabel(properties) && (
+            <Box sx={{ color: '#666', fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {plotSubLabel(properties)}
+            </Box>
+          )}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 // Style for query results — default Leaflet blue
 const RESULT_STYLE = {};
 
@@ -245,7 +431,7 @@ const FILTER_STYLE = {
 function MapView({
   mapData, filterData, center, zoom,
   defaultCollapsed = false, height = 500,
-  onFeatureClick, onShapeDrawn, clearDrawnRef, drawnShape,
+  onFeatureClick, onShapeDrawn, clearDrawnRef, drawnShape, selectedPlotId,
 }) {
   const [resultKey, setResultKey]       = useState(0);
   const [filterKey, setFilterKey]       = useState(0);
@@ -255,8 +441,19 @@ function MapView({
   const [collapsed, setCollapsed]       = useState(defaultCollapsed);
   const [recenterTrigger, setRecenterTrigger] = useState(0);
   const showDrawnRef = useRef(null);
+  const [picker, setPicker] = useState(null);   // { x, y, plots } when a click hits several plots
+  const [scrollHint, setScrollHint] = useState(false);
+  const hintTimer = useRef(null);
+  const showScrollHint = React.useCallback(() => {
+    setScrollHint(true);
+    clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setScrollHint(false), 1200);
+  }, []);
+  useEffect(() => () => clearTimeout(hintTimer.current), []);
+  const mapBoxRef    = useRef(null);
+  const highlightRef = useRef(null);
 
-  useEffect(() => { if (mapData)    { setResultKey(prev => prev + 1); setShowResults(true); } }, [mapData]);
+  useEffect(() => { if (mapData)    { setResultKey(prev => prev + 1); setShowResults(true); } setPicker(null); }, [mapData]);
   useEffect(() => { if (filterData) { setFilterKey(prev => prev + 1); setShowFilter(true);  } }, [filterData]);
   useEffect(() => { if (drawnShape) { setShowDrawn(true); showDrawnRef.current?.(true); } }, [drawnShape]);
 
@@ -339,17 +536,22 @@ function MapView({
         )}
       </Box>
       <Collapse in={!collapsed}>
-        <Box sx={{ height, position: 'relative' }}>
+        <Box ref={mapBoxRef} sx={{ height, position: 'relative' }}>
           <MapContainer
             center={center}
             zoom={zoom}
+            maxZoom={22}
+            scrollWheelZoom={false}
             style={{ height: '100%', width: '100%' }}
             attributionControl={false}
           >
             <TileLayer
               url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              maxZoom={22}
+              maxNativeZoom={19}
             />
             <ScaleControl position="bottomright" imperial={false} />
+            <CtrlScrollZoom onHint={showScrollHint} />
             <RecenterControl onRecenter={() => setRecenterTrigger(v => v + 1)} />
             <MapUpdater mapData={mapData ?? filterData} center={center} zoom={zoom} recenterTrigger={recenterTrigger} />
 
@@ -366,10 +568,32 @@ function MapView({
               <FeatureClickHandler
                 mapData={mapData}
                 onFeatureClick={onFeatureClick}
+                onMultiHit={setPicker}
+                highlightRef={highlightRef}
+                selectedPlotId={selectedPlotId}
                 resultKey={resultKey}
               />
             )}
           </MapContainer>
+          {picker && showResults && (
+            <PlotPicker
+              picker={picker}
+              containerRef={mapBoxRef}
+              highlightRef={highlightRef}
+              onPick={(plotId) => { setPicker(null); startTransition(() => onFeatureClick(plotId)); }}
+              onClose={() => setPicker(null)}
+            />
+          )}
+          {/* Shown briefly when someone scrolls over the map without Ctrl/⌘ */}
+          <Box sx={{
+            position: 'absolute', inset: 0, zIndex: 1050, pointerEvents: 'none',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            bgcolor: 'rgba(0,0,0,0.35)', opacity: scrollHint ? 1 : 0, transition: 'opacity 0.25s',
+          }}>
+            <Typography sx={{ color: '#fff', fontWeight: 500, textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>
+              Use {typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} + scroll to zoom the map
+            </Typography>
+          </Box>
           {/* CRS badge — top right */}
           <Box sx={{
             position: 'absolute', top: 8, right: 8, zIndex: 1000,

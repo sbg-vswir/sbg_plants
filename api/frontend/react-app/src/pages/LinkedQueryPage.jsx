@@ -19,7 +19,7 @@ import {
 import Navbar from '../components/Navbar';
 import MapView from '../components/MapView';
 import LinkedFilterPanel from '../components/LinkedFilterPanel';
-import PlotSidePanel from '../components/PlotSidePanel';
+import { PlotDetailsPane } from '../components/PlotSidePanel';
 import LinkedDataTable from '../components/LinkedDataTable';
 import CitationsPanel from '../components/CitationsPanel';
 import SpectraJobStatus from '../components/SpectraJobStatus';
@@ -35,7 +35,6 @@ function LinkedQueryPage() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-  const [filterCollapsed, setFilterCollapsed] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [extractDisabled, setExtractDisabled] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
@@ -86,20 +85,55 @@ function LinkedQueryPage() {
   const hasPrev    = q.offset > 0;
   const hasNext    = q.totalPlots > q.offset + q.limit;
 
+  const resetAll = () => { q.handleReset(); spectra.reset(); setExtractDisabled(false); clearDrawnRef?.current?.(); };
+
+  const filterProps = {
+    campaignName: q.campaignName,
+    setCampaignName: q.setCampaignName,
+    traitFilters: q.traitFilters,
+    setTraitFilters: q.setTraitFilters,
+    granuleFilters: q.granuleFilters,
+    setGranuleFilters: q.setGranuleFilters,
+    geojsonContent: q.geojsonContent,
+    setGeojsonContent: q.setUploadedGeojson,
+    clearDrawnRef,
+  };
+
+  // Desktop: filters in a bar across the top of the page.
+  const filterBar = (
+    <Paper elevation={1} sx={{ px: 2.5, py: 2 }}>
+      <Box sx={{ mb: 1.5, '&:empty': { display: 'none' } }}>
+        <StagingToggle onToggle={resetAll} />
+      </Box>
+      <Box sx={{ pt: 0.5 }}>
+        <LinkedFilterPanel {...filterProps} layout="bar" />
+      </Box>
+      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 2 }}>
+        <Button
+          variant="contained"
+          startIcon={q.loading ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />}
+          onClick={q.handleApply}
+          disabled={q.loading}
+        >
+          Apply
+        </Button>
+        <Button variant="contained" color="secondary" startIcon={<ResetIcon />} onClick={resetAll} disabled={q.loading}>
+          Reset
+        </Button>
+        {hasResults && (
+          <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+            {q.totalPlots} plots matched
+          </Typography>
+        )}
+      </Stack>
+    </Paper>
+  );
+
+  // Mobile: the original vertical panel, in a drawer.
   const filterContent = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, px: 2, pb: 2, pt: isMobile ? 2 : 0, flex: 1, overflowY: 'auto' }}>
-      <StagingToggle onToggle={() => { q.handleReset(); spectra.reset(); setExtractDisabled(false); clearDrawnRef?.current?.(); }} />
-      <LinkedFilterPanel
-        campaignName={q.campaignName}
-        setCampaignName={q.setCampaignName}
-        traitFilters={q.traitFilters}
-        setTraitFilters={q.setTraitFilters}
-        granuleFilters={q.granuleFilters}
-        setGranuleFilters={q.setGranuleFilters}
-        geojsonContent={q.geojsonContent}
-        setGeojsonContent={q.setUploadedGeojson}
-        clearDrawnRef={clearDrawnRef}
-      />
+      <StagingToggle onToggle={resetAll} />
+      <LinkedFilterPanel {...filterProps} />
       <Divider />
       <Button
         variant="contained"
@@ -114,7 +148,7 @@ function LinkedQueryPage() {
         variant="contained"
         color="secondary"
         startIcon={<ResetIcon />}
-        onClick={() => { q.handleReset(); spectra.reset(); setExtractDisabled(false); clearDrawnRef?.current?.(); }}
+        onClick={resetAll}
         disabled={q.loading}
         fullWidth
       >
@@ -128,69 +162,29 @@ function LinkedQueryPage() {
     </Box>
   );
 
+  const MAP_HEIGHT = 520;
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <Navbar />
 
-      <Box sx={{ display: 'flex', flex: 1, overflow: 'hidden', mt: '56px', maxWidth: { xl: 1920 }, mx: 'auto', width: '100%' }}>
+      {/* Mobile — filter drawer */}
+      {isMobile && (
+        <Drawer
+          anchor="left"
+          open={mobileFilterOpen}
+          onClose={() => setMobileFilterOpen(false)}
+          PaperProps={{ sx: { width: 300, mt: '56px', height: 'calc(100% - 56px)' } }}
+        >
+          {filterContent}
+        </Drawer>
+      )}
 
-        {/* Mobile — filter drawer */}
-        {isMobile && (
-          <Drawer
-            anchor="left"
-            open={mobileFilterOpen}
-            onClose={() => setMobileFilterOpen(false)}
-            PaperProps={{ sx: { width: 300, mt: '56px', height: 'calc(100% - 56px)' } }}
-          >
-            {filterContent}
-          </Drawer>
-        )}
+      <Box sx={{ flex: 1, overflowY: 'auto', mt: '56px' }}>
+        <Box sx={{ maxWidth: { xl: 1920 }, mx: 'auto', p: { xs: 1, sm: 2 }, display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
 
-        {/* Desktop — filter side panel */}
-        {!isMobile && (
-          <Box
-            sx={{
-              width: filterCollapsed ? 48 : { md: 300, lg: 380, xl: 420 },
-              flexShrink: 0,
-              borderRight: 1,
-              borderColor: 'divider',
-              overflowY: filterCollapsed ? 'hidden' : 'auto',
-              overflowX: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              transition: 'width 0.2s ease',
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: filterCollapsed ? 'center' : 'flex-end', p: 0.5, flexShrink: 0 }}>
-              <Tooltip title={filterCollapsed ? 'Expand filters' : 'Collapse filters'} placement="right">
-                <IconButton size="small" onClick={() => setFilterCollapsed(v => !v)}>
-                  {filterCollapsed ? <ExpandIcon /> : <CollapseIcon />}
-                </IconButton>
-              </Tooltip>
-            </Box>
-            {!filterCollapsed && filterContent}
-            {filterCollapsed && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, pt: 1 }}>
-                <Tooltip title="Filters" placement="right">
-                  <FilterIcon fontSize="small" color="action" />
-                </Tooltip>
-                {hasResults && (
-                  <Tooltip title={`${q.totalPlots} plots matched`} placement="right">
-                    <Typography variant="caption" color="primary" sx={{ writingMode: 'vertical-rl', fontSize: 10 }}>
-                      {q.totalPlots}
-                    </Typography>
-                  </Tooltip>
-                )}
-              </Box>
-            )}
-          </Box>
-        )}
-
-        {/* Right — map + table */}
-        <Box sx={{ flex: 1, overflowY: 'auto', p: { xs: 1, sm: 2 }, display: 'flex', flexDirection: 'column', gap: 2, position: 'relative', minWidth: 0 }}>
-
-          {/* Mobile filter toggle button */}
-          {isMobile && (
+          {/* Filters — bar on desktop, drawer button on mobile */}
+          {isMobile ? (
             <Button
               variant="outlined"
               startIcon={<FilterIcon />}
@@ -200,7 +194,7 @@ function LinkedQueryPage() {
             >
               Filters{hasResults ? ` · ${q.totalPlots} plots` : ''}
             </Button>
-          )}
+          ) : filterBar}
 
           {q.error && (
             <Alert severity="error" onClose={() => q.setError(null)}>{q.error}</Alert>
@@ -224,17 +218,9 @@ function LinkedQueryPage() {
             <Alert severity="info">No plots matched your filters.</Alert>
           )}
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {q.selectedPlotId && (
-              <PlotSidePanel
-                plotId={q.selectedPlotId}
-                traits={q.selectedTraits}
-                granules={q.selectedGranules}
-                onClose={() => q.setSelectedPlotId(null)}
-              />
-            )}
-
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {/* Map + plot details, side by side on desktop */}
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, alignItems: 'stretch' }}>
+            <Box sx={{ flex: { md: '1 1 60%' }, minWidth: 0 }}>
               <MapView
                 mapData={q.mapData}
                 filterData={q.filterMapData}
@@ -245,39 +231,65 @@ function LinkedQueryPage() {
                 onShapeDrawn={q.setDrawnGeojson}
                 clearDrawnRef={clearDrawnRef}
                 drawnShape={q.geojsonContent && q.geojsonIsDrawn ? q.geojsonContent : null}
-                height={isMobile ? 280 : 420}
+                height={isMobile ? 280 : MAP_HEIGHT}
               />
-
-              {hasResults && (
-                <SpectraControls
-                  q={q}
-                  spectra={spectra}
-                  hasPrev={hasPrev}
-                  hasNext={hasNext}
-                  extractDisabled={extractDisabled}
-                  downloadLoading={downloadLoading}
-                  onDownloadCSV={handleDownloadCSV}
-                  isMobile={isMobile}
-                />
-              )}
-
-              <SpectraJobStatus
-                jobsBySensor={spectra.jobsBySensor ?? {}}
-                sensorStatuses={spectra.sensorStatuses ?? {}}
-              />
-
-              {hasResults && (
-                <LinkedDataTable
-                  traits={q.traits}
-                  granules={q.granules}
-                  totalTraits={q.totalTraits}
-                  totalGranules={q.totalGranules}
-                />
-              )}
-
-              {hasResults && <CitationsPanel citations={q.citations} />}
             </Box>
+            {isMobile ? (
+              q.selectedPlotId && (
+                <PlotDetailsPane
+                  plotId={q.selectedPlotId}
+                  plotName={q.selectedPlotName}
+                  traits={q.selectedTraits}
+                  granules={q.selectedGranules}
+                  onClose={() => q.setSelectedPlotId(null)}
+                  height={420}
+                />
+              )
+            ) : (
+              // The pane fills the row's height (set by the map) and scrolls inside.
+              <Box sx={{ flex: '0 0 38%', minWidth: 0, position: 'relative' }}>
+                <Box sx={{ position: 'absolute', inset: 0 }}>
+                  <PlotDetailsPane
+                    plotId={q.selectedPlotId}
+                    plotName={q.selectedPlotName}
+                    traits={q.selectedTraits}
+                    granules={q.selectedGranules}
+                    onClose={() => q.setSelectedPlotId(null)}
+                    height="100%"
+                  />
+                </Box>
+              </Box>
+            )}
           </Box>
+
+          {hasResults && (
+            <SpectraControls
+              q={q}
+              spectra={spectra}
+              hasPrev={hasPrev}
+              hasNext={hasNext}
+              extractDisabled={extractDisabled}
+              downloadLoading={downloadLoading}
+              onDownloadCSV={handleDownloadCSV}
+              isMobile={isMobile}
+            />
+          )}
+
+          <SpectraJobStatus
+            jobsBySensor={spectra.jobsBySensor ?? {}}
+            sensorStatuses={spectra.sensorStatuses ?? {}}
+          />
+
+          {hasResults && (
+            <LinkedDataTable
+              traits={q.traits}
+              granules={q.granules}
+              totalTraits={q.totalTraits}
+              totalGranules={q.totalGranules}
+            />
+          )}
+
+          {hasResults && <CitationsPanel citations={q.citations} />}
         </Box>
       </Box>
     </Box>

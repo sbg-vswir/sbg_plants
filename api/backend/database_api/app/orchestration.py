@@ -104,10 +104,12 @@ def _granule_cte_and_where(granule_filters: dict, plot_ids: list, schema: str):
 # Stage 1 — spatial filter
 # ---------------------------------------------------------------------------
 
-def _stage1_plot_ids(geojson, campaign_name, conn, schema: str):
+def _stage1_plot_ids(geojson, campaign_name, conn, schema: str, plot_name=None):
     filters = {}
     if campaign_name:
         filters["campaign_name"] = campaign_name
+    if plot_name:
+        filters["plot_name"] = plot_name
     if geojson:
         filters["geom"] = geojson
 
@@ -469,15 +471,20 @@ def run_linked_query(body: dict, schema: str = "vswir_plants") -> dict:
     """
     campaign_name   = body.get("campaign_name")
     geojson         = body.get("geojson")
-    trait_filters   = body.get("trait_filters") or {}
+    trait_filters   = dict(body.get("trait_filters") or {})
     granule_filters = body.get("granule_filters") or {}
+    # Plot name describes the plot, not its traits: filter it with the plots in
+    # stage 1 so plots without any traits can still be found by name.
+    plot_name = trait_filters.pop("plot_name", None)
+    if isinstance(plot_name, str):
+        plot_name = plot_name.strip() or None
     fmt             = (body.get("format") or "json").lower()
     limit           = int(body.get("limit", 100))
     offset          = int(body.get("offset", 0))
 
     # Stage 1 — spatial filter
     with get_connection() as conn:
-        all_plot_ids = _stage1_plot_ids(geojson, campaign_name, conn, schema)
+        all_plot_ids = _stage1_plot_ids(geojson, campaign_name, conn, schema, plot_name=plot_name)
 
     if trait_filters and granule_filters:
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:

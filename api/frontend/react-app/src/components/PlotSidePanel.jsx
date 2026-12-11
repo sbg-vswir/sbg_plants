@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Box, Paper, Typography, Stack, Divider, IconButton, Collapse,
   Table, TableBody, TableCell, TableHead, TableRow, useMediaQuery, useTheme,
+  Tabs, Tab,
 } from '@mui/material';
 import {
   Close as CloseIcon,
@@ -25,20 +26,11 @@ function Row({ label, value, alwaysShow }) {
   );
 }
 
-function SectionHeader({ title, count, open, onToggle }) {
+function SectionHeader({ title, count }) {
   return (
-    <Stack
-      direction="row" alignItems="center" justifyContent="space-between"
-      sx={{ cursor: 'pointer', mb: open ? 1 : 0, userSelect: 'none' }}
-      onClick={onToggle}
-    >
-      <Typography variant="subtitle2" color="text.secondary">
-        {title} ({count})
-      </Typography>
-      <IconButton size="small" tabIndex={-1}>
-        {open ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
-      </IconButton>
-    </Stack>
+    <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+      {title} ({count})
+    </Typography>
   );
 }
 
@@ -94,13 +86,12 @@ function GranuleCard({ g, open, onToggle, plotId }) {
 }
 
 function PlotSidePanel({ plotId, traits, granules, onClose }) {
-  const [traitsOpen, setTraitsOpen] = useState(true);
-  const [granulesOpen, setGranulesOpen] = useState(true);
+  const [open, setOpen] = useState(true);
   const [openGranuleIdx, setOpenGranuleIdx] = useState(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-  useEffect(() => { setOpenGranuleIdx(null); }, [plotId]);
+  useEffect(() => { setOpenGranuleIdx(null); setOpen(true); }, [plotId]);
 
   if (!plotId) return null;
 
@@ -109,13 +100,19 @@ function PlotSidePanel({ plotId, traits, granules, onClose }) {
   return (
     <Paper elevation={2} sx={{ width: '100%', p: { xs: 1.5, sm: 2 } }}>
       {/* Header */}
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: open ? 1.5 : 0 }}>
         <Typography variant="h6" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
           {present(plotName) ? plotName : `Plot ${plotId}`}
         </Typography>
-        <IconButton size="small" onClick={onClose}><CloseIcon /></IconButton>
+        <Stack direction="row">
+          <IconButton size="small" onClick={() => setOpen(v => !v)} aria-label={open ? 'Collapse' : 'Expand'}>
+            {open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          </IconButton>
+          <IconButton size="small" onClick={onClose} aria-label="Close"><CloseIcon /></IconButton>
+        </Stack>
       </Stack>
 
+      <Collapse in={open}>
       <Divider sx={{ mb: 1.5 }} />
 
       {/* Body — row on desktop, column on mobile */}
@@ -130,10 +127,8 @@ function PlotSidePanel({ plotId, traits, granules, onClose }) {
           <SectionHeader
             title="Trait measurements"
             count={traits.length}
-            open={traitsOpen}
-            onToggle={() => setTraitsOpen(v => !v)}
           />
-          <Collapse in={traitsOpen}>
+          <Box>
             {traits.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 No trait measurements for this plot.
@@ -174,7 +169,7 @@ function PlotSidePanel({ plotId, traits, granules, onClose }) {
                 </Table>
               </Box>
             )}
-          </Collapse>
+          </Box>
         </Box>
 
         {/* Overlapping granules */}
@@ -182,10 +177,8 @@ function PlotSidePanel({ plotId, traits, granules, onClose }) {
           <SectionHeader
             title="Overlapping granules"
             count={granules.length}
-            open={granulesOpen}
-            onToggle={() => setGranulesOpen(v => !v)}
           />
-          <Collapse in={granulesOpen}>
+          <Box>
             {granules.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 No overlapping granules for this plot.
@@ -203,9 +196,165 @@ function PlotSidePanel({ plotId, traits, granules, onClose }) {
                 ))}
               </Stack>
             )}
-          </Collapse>
+          </Box>
         </Box>
       </Stack>
+      </Collapse>
+    </Paper>
+  );
+}
+
+// ── Pane layout: sits beside the map at the map's height, scrolls inside ──────
+
+// Group trait rows into samples: one entry per (sample_name, collection_date).
+function groupSamples(traits) {
+  const bySample = new Map();
+  traits.forEach((t) => {
+    const key = `${t.sample_name ?? ''}|${dateStr(t.collection_date) ?? ''}`;
+    if (!bySample.has(key)) bySample.set(key, { key, first: t, traits: [] });
+    bySample.get(key).traits.push(t);
+  });
+  return [...bySample.values()].sort((x, y) =>
+    String(dateStr(y.first.collection_date) ?? '').localeCompare(String(dateStr(x.first.collection_date) ?? ''))
+    || String(x.first.sample_name ?? '').localeCompare(String(y.first.sample_name ?? '')));
+}
+
+// Value as shown in the sample pane: missing values read "not recorded".
+const orNotRecorded = (v) => (v == null || String(v).trim() === '' ? 'not recorded' : v);
+
+// One sample: taxa in bold, then sample name · date · trait count; click to see
+// the sample's details and its traits.
+function SampleItem({ sample, open, onToggle }) {
+  const s = sample.first;
+  return (
+    <Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Stack
+        direction="row" alignItems="center" spacing={1}
+        onClick={onToggle}
+        sx={{ py: 0.75, px: 0.5, cursor: 'pointer', '&:hover': { bgcolor: '#F6E9C9' } }}
+      >
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            Taxa: {orNotRecorded(s.taxa)}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {[
+              `Sample ${orNotRecorded(s.sample_name)}`,
+              dateStr(s.collection_date),
+              `${sample.traits.length} trait${sample.traits.length === 1 ? '' : 's'}`,
+            ].filter(Boolean).join(' · ')}
+          </Typography>
+        </Box>
+        {open ? <ExpandLessIcon fontSize="small" color="action" /> : <ExpandMoreIcon fontSize="small" color="action" />}
+      </Stack>
+      <Collapse in={open} unmountOnExit>
+        <Box sx={{ px: 1, pb: 1.25 }}>
+          {/* Every field is listed; missing ones read "not recorded" */}
+          <Row alwaysShow label="Veg/Cover type" value={orNotRecorded(s.veg_or_cover_type)} />
+          <Row alwaysShow label="Phenophase"     value={orNotRecorded(s.phenophase)} />
+          <Row alwaysShow label="Plant status"   value={orNotRecorded(s.plant_status)} />
+          <Row alwaysShow label="Canopy pos."    value={orNotRecorded(s.canopy_position)} />
+          <Row alwaysShow label="FC class"       value={orNotRecorded(s.sample_fc_class)} />
+          <Row alwaysShow label="FC %"           value={orNotRecorded(s.sample_fc_percent)} />
+          <Row alwaysShow label="Handling"       value={orNotRecorded(s.handling)} />
+          <Row alwaysShow label="Plot veg type"  value={orNotRecorded(s.plot_veg_type)} />
+          <Row alwaysShow label="Cover method"   value={orNotRecorded(s.subplot_cover_method)} />
+          <Table size="small" sx={{ mt: 1, '& td, & th': { px: 0.75, py: 0.4 } }}>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 600 }}>Trait</TableCell>
+                <TableCell sx={{ fontWeight: 600 }} align="right">Value</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Units</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {sample.traits.map((t, i) => (
+                <TableRow key={i}>
+                  <TableCell>{present(t.trait) ? t.trait : '—'}</TableCell>
+                  <TableCell align="right">{t.value != null ? t.value : '—'}</TableCell>
+                  <TableCell sx={{ color: 'text.secondary' }}>{present(t.units) ? t.units : ''}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>
+      </Collapse>
+    </Box>
+  );
+}
+
+export function PlotDetailsPane({ plotId, plotName: plotNameProp, traits, granules, onClose, height }) {
+  const [tab, setTab] = useState(0);   // 0 = traits, 1 = granules; kept when switching plots
+  const [openSampleKey, setOpenSampleKey] = useState(null);
+  const [openGranuleIdx, setOpenGranuleIdx] = useState(null);
+  const samples = React.useMemo(() => groupSamples(traits), [traits]);
+
+  useEffect(() => { setOpenSampleKey(null); setOpenGranuleIdx(null); }, [plotId]);
+
+  if (!plotId) {
+    return (
+      <Paper elevation={2} sx={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 3 }}>
+        <Typography variant="body2" color="text.secondary" align="center">
+          Click a plot on the map to see its traits and granules.
+        </Typography>
+      </Paper>
+    );
+  }
+
+  const plotName = plotNameProp ?? traits[0]?.plot_name;
+
+  return (
+    <Paper elevation={2} sx={{ height, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, pt: 1.25, flexShrink: 0 }}>
+        <Typography variant="h6" sx={{ fontWeight: 600, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {present(plotName) ? plotName : `Plot ${plotId}`}
+        </Typography>
+        <IconButton size="small" onClick={onClose} aria-label="Close"><CloseIcon /></IconButton>
+      </Stack>
+
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2, flexShrink: 0 }}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)}>
+          <Tab label={`Samples (${samples.length})`} />
+          <Tab label={`Granules (${granules.length})`} />
+        </Tabs>
+      </Box>
+
+      <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5 }}>
+        {tab === 0 && (samples.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            No samples for this plot.
+          </Typography>
+        ) : (
+          <Box>
+            {samples.map((smp) => (
+              <SampleItem
+                key={smp.key}
+                sample={smp}
+                open={openSampleKey === smp.key}
+                onToggle={() => setOpenSampleKey(openSampleKey === smp.key ? null : smp.key)}
+              />
+            ))}
+          </Box>
+        ))}
+
+        {tab === 1 && (granules.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            No overlapping granules for this plot.
+          </Typography>
+        ) : (
+          <Stack spacing={1}>
+            {granules.map((g, i) => (
+              <GranuleCard
+                key={i}
+                g={g}
+                open={openGranuleIdx === i}
+                onToggle={() => setOpenGranuleIdx(openGranuleIdx === i ? null : i)}
+                plotId={plotId}
+              />
+            ))}
+          </Stack>
+        ))}
+      </Box>
     </Paper>
   );
 }

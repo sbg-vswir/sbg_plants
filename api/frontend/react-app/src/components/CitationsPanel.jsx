@@ -45,8 +45,8 @@ function groupCitations(citations) {
  * DOIs that apply to the current linked query results (all pages, not just
  * the one on screen). Comes from the `citations` key of the /query response.
  */
-export default function CitationsPanel({ citations }) {
-  const [open, setOpen]     = useState(true);
+function CitationsPanel({ citations }) {
+  const [open, setOpen]     = useState(false);   // starts collapsed
   const [copied, setCopied] = useState(false);
 
   if (!citations?.length) return null;
@@ -124,3 +124,5 @@ export default function CitationsPanel({ citations }) {
     </Paper>
   );
 }
+
+export default React.memo(CitationsPanel);
