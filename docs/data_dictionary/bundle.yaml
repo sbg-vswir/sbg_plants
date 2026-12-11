@@ -1,0 +1,143 @@
+# The seven files a provider submits (see api/backend/ingestion/INGESTION.md).
+# Table columns carry their own bundle_file; extra_columns are columns that exist in the file but not in a table.
+
+files:
+- file: campaign_metadata.csv
+  description: One row per sensor calibration (campaign, sensor, sensor_date). Campaign-level fields repeat
+    across rows and must be identical on every row of a campaign.
+  tables:
+  - campaign
+  - sensor_campaign
+  primary_key:
+  - campaign_name
+  - sensor_name
+  - sensor_date
+  exclude_columns:
+  - wavelength_center
+  - fwhm
+  extra_columns: []
+- file: wavelengths.csv
+  description: One row per band per sensor calibration, bands contiguous from 0 and ascending in wavelength.
+    Assembled into the wavelength_center and fwhm arrays of sensor_campaign.
+  tables:
+  - sensor_campaign
+  primary_key:
+  - campaign_name
+  - sensor_name
+  - sensor_date
+  - band
+  exclude_columns:
+  - elevation_source
+  - wavelength_center
+  - fwhm
+  extra_columns:
+  - name: band
+    type: integer
+    required: true
+    description: 0-based band index; must be contiguous (0, 1, 2, ... N) with no gaps or duplicates.
+  - name: wavelength
+    type: number
+    required: true
+    units: nm
+    description: Band centre wavelength; becomes sensor_campaign.wavelength_center. Must be 350-2600 nm
+      and strictly ascending.
+  - name: fwhm
+    type: number
+    required: true
+    units: nm
+    description: Band width; becomes sensor_campaign.fwhm. Must be 0.1-100 nm.
+- file: granule_metadata.csv
+  description: One row per granule (flightline image).
+  tables:
+  - granule
+  primary_key:
+  - granule_id
+  extra_columns: []
+- file: plots.geojson
+  description: GeoJSON FeatureCollection in EPSG:4326. One feature per plot-granule intersection; Point
+    and Polygon geometries accepted. Feature properties carry the plot and intersection columns.
+  tables:
+  - plot_shape
+  - plot
+  - plot_raster_intersect
+  primary_key:
+  - campaign_name
+  - plot_name
+  - granule_id
+  extra_columns: []
+- file: traits.csv
+  description: One row per sample, repeated once per trait measurement. A sample with no measurements
+    has trait, value, method, handling and units all blank. plot_id is not supplied; plot_name and campaign_name
+    resolve it.
+  tables:
+  - insitu_plot_event
+  - sample
+  - leaf_traits
+  primary_key:
+  - campaign_name
+  - plot_name
+  - collection_date
+  - sample_name
+  - trait
+  - method
+  - handling
+  - units
+  all_or_none:
+  - trait
+  - value
+  - method
+  - handling
+  - units
+  extra_columns:
+  - name: plot_name
+    type: string
+    required: true
+    description: Name of the plot, as given in plots.geojson. With campaign_name it resolves plot_id.
+  - name: campaign_name
+    type: string
+    required: true
+    description: Campaign the plot belongs to. With plot_name it resolves plot_id.
+- file: spectra.csv
+  description: One row per pixel. Band columns are named 0, 1, 2, ... (0-based) and must match the number
+    of wavelengths in sensor_campaign.
+  tables:
+  - pixel
+  - extracted_spectra
+  primary_key:
+  - campaign_name
+  - plot_name
+  - granule_id
+  - glt_row
+  - glt_column
+  extra_columns:
+  - name: plot_name
+    type: string
+    required: true
+    description: Name of the plot, as given in plots.geojson. With campaign_name it resolves plot_id.
+  - name: campaign_name
+    type: string
+    required: true
+    description: Campaign the plot belongs to.
+  - name: sensor_name
+    type: string
+    required: true
+    description: Must match the sensor of the pixel's granule.
+  - name: raw_cosine_i
+    type: number
+    required: false
+    description: 'TODO: listed in INGESTION.md but there is no matching column in the pixel table.'
+- file: doi.csv
+  description: One row per DOI and what it points to. Leave the optional columns blank for a DOI that
+    applies to the whole campaign. If a campaign has no DOIs, submit the file with only the header row.
+  tables:
+  - doi
+  primary_key:
+  - campaign_name
+  - doi
+  - role
+  - sensor_name
+  - plot_method
+  - trait_method
+  - trait
+  - site_ids
+  extra_columns: []

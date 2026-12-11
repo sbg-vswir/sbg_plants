@@ -1,0 +1,917 @@
+# Controlled vocabularies (Postgres ENUM types in schema/plants_v5_types.sql).
+# Each value needs a description of what it means and when to use it.
+# review: todo = needs your attention, draft = written by Claude, check it, reviewed = you are happy.
+# TAXA values are bare strings (no per-value description).
+# The database is the source of truth for which values exist: run `check` after any ALTER TYPE.
+
+CAMPAIGN_name:
+  title: Campaign name
+  description: Campaigns in the database.
+  review: draft
+  used_by:
+  - campaign.campaign_name
+  - doi.campaign_name
+  - sensor_campaign.campaign_name
+  - plot.campaign_name
+  - granule.campaign_name
+  values:
+  - value: East River 2018
+    description: 'Upper East River watershed, Colorado, flown by NEON AOP in June 2018. Individual plants and meadow plots in montane meadows, shrubland and subalpine forest.'
+    review: draft
+  - value: Colorado Headwaters Ecological Spectroscopy Study
+    description: 'CHESS. Upper Gunnison basin, Colorado, flown by NEON AOP from June to July 2025. Montane meadows and subalpine forest.'
+    review: draft
+  - value: SHIFT
+    description: 'SBG High-Frequency Time Series. Santa Barbara County, California, flown about weekly by AVIRIS-NG from February to May 2022, and again in September 2022. Grassland, shrubland and other vegetation plots.'
+    review: draft
+  - value: NEON
+    description: 'NEON foliar sampling at NEON sites across the United States, matched to NEON AOP imagery flown 2016-2024. Includes individual tree crowns and herbaceous clip strips.'
+    review: draft
+ELEVATION_source:
+  title: Elevation source
+  description: Digital elevation model used for pixel elevation, slope and aspect.
+  review: draft
+  used_by:
+  - sensor_campaign.elevation_source
+  values:
+  - value: NEON AOP Lidar
+    description: 'Elevation model from the lidar flown on NEON''s Airborne Observation Platform.'
+    review: draft
+  - value: Copernicus 30m DEM
+    description: 'The global Copernicus digital elevation model at 30 m resolution.'
+    review: draft
+EXTRACTION_method:
+  title: Extraction method
+  description: The method used to extract pixels from a granule for a plot shape.
+  review: draft
+  used_by:
+  - plot_raster_intersect.extraction_method
+  values:
+  - value: internal centroids
+    description: 'Only pixels whose centres fall inside the plot shape.'
+    review: draft
+  - value: full intersection
+    description: 'Every pixel the plot shape touches, even in part.'
+    review: draft
+VEG_or_cover_type:
+  title: Veg or cover type
+  description: Growth form or ground-cover class of a sample.
+  review: draft
+  used_by:
+  - sample.veg_or_cover_type
+  values:
+  - value: grass
+    description: 'A grass.'
+    review: draft
+  - value: forb
+    description: 'A non-woody flowering plant that is not a grass.'
+    review: draft
+  - value: fern
+    description: 'A fern.'
+    review: draft
+  - value: low shrub
+    description: 'A low-growing woody shrub.'
+    review: draft
+  - value: broadleaf
+    description: 'A woody plant with broad, flat leaves.'
+    review: draft
+  - value: needleleaf
+    description: 'A woody plant with needle- or scale-like leaves, such as a conifer.'
+    review: draft
+  - value: lichen
+    description: 'A lichen.'
+    review: draft
+  - value: epiphyte or hemiepiphyte
+    description: 'A plant that grows on another plant for all (epiphyte) or part (hemiepiphyte) of its life.'
+    review: draft
+  - value: bare
+    description: 'Bare ground with no vegetation.'
+    review: draft
+  - value: npv
+    description: 'Non-photosynthetic vegetation: dry or dead plant material.'
+    review: draft
+  - value: moss
+    description: 'A moss.'
+    review: draft
+  - value: pv
+    description: 'Photosynthetic (green) vegetation.'
+    review: draft
+  - value: water
+    description: 'Open water.'
+    review: draft
+  - value: herbaceous clip strip - NEON
+    description: 'A NEON clip strip: all aboveground herbaceous material in a 0.1 m × 2 m strip, cut and mixed into one sample.'
+    review: draft
+  - value: woody individual
+    description: 'A single woody plant, sampled on its own.'
+    review: draft
+  - value: herbaceous aggregate sample
+    description: 'Herbaceous material from several plants, combined into one sample.'
+    review: draft
+PLANT_status:
+  title: Plant status
+  description: Condition or reproductive status of the plant when sampled.
+  review: draft
+  used_by:
+  - sample.plant_status
+  values:
+  - value: insect damaged
+    description: 'Visible damage from insects.'
+    review: draft
+  - value: disease damaged
+    description: 'Visible signs of disease.'
+    review: draft
+  - value: other damage
+    description: 'Damage from a cause not listed here.'
+    review: draft
+  - value: physically damaged
+    description: 'Physical damage, such as broken stems or torn leaves.'
+    review: draft
+  - value: flowering
+    description: 'In flower.'
+    review: draft
+  - value: fruit setting
+    description: 'Flowers finished and fruit starting to form.'
+    review: draft
+  - value: fruiting
+    description: 'Bearing fruit.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+PHENOPHASE:
+  title: Phenophase
+  description: Leaf phenological stage of the plant when sampled.
+  review: draft
+  used_by:
+  - sample.phenophase
+  values:
+  - value: leaves fully expanded
+    description: 'Leaves have reached full size.'
+    review: draft
+  - value: leaves not fully expanded
+    description: 'Leaves are still growing.'
+    review: draft
+  - value: leaves beginning to senesce
+    description: 'Some leaves are starting to change colour or dry out.'
+    review: draft
+  - value: most leaves senesced
+    description: 'Most leaves have changed colour, dried out or fallen.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+VEGETATION_type:
+  title: Vegetation type
+  description: Broad vegetation type of a plot.
+  review: draft
+  used_by:
+  - insitu_plot_event.plot_veg_type
+  values:
+  - value: meadow
+    description: 'Meadow: open, mostly herbaceous vegetation.'
+    review: draft
+  - value: shrub
+    description: 'Mostly shrubs.'
+    review: draft
+  - value: tree
+    description: 'Mostly trees, or a single tree.'
+    review: draft
+  - value: grassland
+    description: 'Mostly grasses.'
+    review: draft
+  - value: wetland
+    description: 'Wetland: ground that is wet or flooded for much of the year.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+DELINEATION_method:
+  title: Delineation method
+  description: How a plot shape was drawn.
+  review: draft
+  used_by:
+  - plot_raster_intersect.delineation_method
+  values:
+  - value: posthoc adjusted
+    description: 'A shape drawn in the field, then moved after the visit to line up with the imagery, with little or no change to its outline.'
+    review: draft
+  - value: radius buffer
+    description: 'A circle of a set radius around a point recorded in the field.'
+    review: draft
+  - value: in field
+    description: 'Drawn by the field team during the field visit.'
+    review: draft
+  - value: pixel delineated
+    description: 'A shape redrawn to outline the image pixels that should be extracted for the plot.'
+    review: draft
+CLOUD_conditions:
+  title: Cloud conditions
+  description: Cloud cover during a flightline acquisition.
+  review: draft
+  used_by:
+  - granule.cloudy_conditions
+  values:
+  - value: less than 10%
+    description: 'Less than 10% cloud cover.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+  - value: 10 to 50%
+    description: 'Between 10% and 50% cloud cover.'
+    review: draft
+  - value: over 50%
+    description: 'More than 50% cloud cover.'
+    review: draft
+CLOUD_type:
+  title: Cloud type
+  description: Cloud type during a flightline acquisition, and whether the sun was obscured.
+  review: draft
+  used_by:
+  - granule.cloud_type
+  values:
+  - value: cumulus - sun not obscured
+    description: 'Cumulus clouds; the sun was not blocked.'
+    review: draft
+  - value: cirrus - sun obscured
+    description: 'Cirrus clouds; the sun was blocked.'
+    review: draft
+  - value: stratus
+    description: 'Stratus clouds. Whether the sun was blocked was not recorded.'
+    review: draft
+  - value: cumulus
+    description: 'Cumulus clouds. Whether the sun was blocked was not recorded.'
+    review: draft
+  - value: cirrus
+    description: 'Cirrus clouds. Whether the sun was blocked was not recorded.'
+    review: draft
+  - value: haze
+    description: 'Haze.'
+    review: draft
+  - value: clear sky
+    description: 'No clouds.'
+    review: draft
+  - value: unknown cloud type
+    description: 'Clouds were present, but their type is not known.'
+    review: draft
+  - value: cumulus / cirrus
+    description: 'Both cumulus and cirrus clouds.'
+    review: draft
+  - value: cirrus - sun not obscured
+    description: 'Cirrus clouds; the sun was not blocked.'
+    review: draft
+  - value: cumulus - sun obscured
+    description: 'Cumulus clouds; the sun was blocked.'
+    review: draft
+  - value: stratus - sun obscured
+    description: 'Stratus clouds; the sun was blocked.'
+    review: draft
+  - value: stratus - sun not obscured
+    description: 'Stratus clouds; the sun was not blocked.'
+    review: draft
+  - value: cumulus / clear
+    description: 'Partly cumulus clouds, partly clear sky.'
+    review: draft
+  - value: cirrus / clear
+    description: 'Partly cirrus clouds, partly clear sky.'
+    review: draft
+  - value: complete stratus cover
+    description: 'Stratus clouds covering the whole sky.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+Error_type:
+  title: Error type
+  description: What kind of statistic a trait error value is.
+  review: draft
+  used_by:
+  - leaf_traits.error_type
+  values:
+  - value: instrument precision
+    description: 'The stated precision of the measuring instrument.'
+    review: draft
+  - value: standard deviation of measurement
+    description: 'Standard deviation of repeated measurements.'
+    review: draft
+  - value: standard error of measurement
+    description: 'Standard error of the mean of repeated measurements.'
+    review: draft
+FRACTIONAL_class:
+  title: Fractional class
+  description: Cover class used for sample-level and pixel-level fractional cover.
+  review: draft
+  used_by:
+  - output_pixel_data_products.fc_class
+  - sample.sample_fc_class
+  values:
+  - value: pv
+    description: 'Photosynthetic (green) vegetation.'
+    review: draft
+  - value: npv
+    description: 'Non-photosynthetic vegetation: dry or dead plant material.'
+    review: draft
+  - value: soil
+    description: 'Bare soil.'
+    review: draft
+  - value: water
+    description: 'Water.'
+    review: draft
+  - value: char
+    description: 'Charred material, for example after a fire.'
+    review: draft
+  - value: snow
+    description: 'Snow.'
+    review: draft
+  - value: flowers
+    description: 'Flowers.'
+    review: draft
+  - value: seeds
+    description: 'Seeds.'
+    review: draft
+  - value: rock
+    description: 'Rock.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+  - value: pv stems
+    description: 'Green (photosynthetic) stems.'
+    review: draft
+SUBPLOT_cover_method:
+  title: Subplot cover method
+  description: Method used to estimate fractional cover within a plot.
+  review: draft
+  used_by:
+  - insitu_plot_event.subplot_cover_method
+  values:
+  - value: point
+    description: 'Cover recorded at a set of points.'
+    review: draft
+  - value: line-intercept-transect
+    description: 'Cover measured along a line, as the length of line each cover type crosses.'
+    review: draft
+  - value: quadrat
+    description: 'Cover estimated inside one or more small frames (quadrats).'
+    review: draft
+  - value: visual assessment
+    description: 'Cover estimated by eye during field data collection.'
+    review: draft
+  - value: N/A
+    description: 'No subplot cover method is required, for example for a bulk sample.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+PLOT_method:
+  title: Plot method
+  description: How a field plot was laid out or sampled.
+  review: draft
+  used_by:
+  - plot.plot_method
+  values:
+  - value: individual
+    description: 'A single plant, such as one tree crown.'
+    review: draft
+  - value: transect
+    description: 'A line along which samples or cover were recorded.'
+    review: draft
+  - value: plot
+    description: 'A fixed area of ground.'
+    review: draft
+  - value: clip strip
+    description: 'A narrow strip in which all aboveground herbaceous material is cut (a NEON method).'
+    review: draft
+DOI_role:
+  title: Doi role
+  description: What a DOI points to.
+  review: draft
+  used_by:
+  - doi.role
+  values:
+  - value: campaign_overview
+    description: A paper or record describing the campaign as a whole.
+    review: draft
+  - value: radiance_dataset
+    description: The radiance imagery dataset.
+    review: draft
+  - value: pixel_shade_mask
+    description: The dataset containing the pixel shade mask.
+    review: draft
+  - value: plot_method
+    description: The protocol describing how plots were laid out or sampled.
+    review: draft
+  - value: plot_information
+    description: The dataset containing plot details, such as site and plot name.
+    review: draft
+  - value: plot_shapes
+    description: The dataset containing the plot shapes.
+    review: draft
+  - value: trait_method
+    description: The protocol describing how a trait was measured.
+    review: draft
+  - value: trait_data
+    description: The dataset containing the trait measurements.
+    review: draft
+Repository:
+  title: Repository
+  description: Public data repositories that archive campaign data.
+  review: draft
+  used_by:
+  - campaign.data_repository
+  values:
+  - value: ORNL DAAC
+    description: 'Oak Ridge National Laboratory Distributed Active Archive Center, a NASA data archive.'
+    review: draft
+  - value: NEON
+    description: 'The NEON Data Portal.'
+    review: draft
+  - value: ECOSIS
+    description: 'EcoSIS, the Ecological Spectral Information System.'
+    review: draft
+  - value: ESS-DIVE
+    description: 'ESS-DIVE, the US Department of Energy''s archive for environmental system science data.'
+    review: draft
+  - value: NASA EarthData
+    description: 'NASA Earthdata.'
+    review: draft
+Sample_handling:
+  title: Sample handling
+  description: State of the leaf material when a trait was measured.
+  review: draft
+  used_by:
+  - leaf_traits.handling
+  values:
+  - value: fresh
+    description: 'Measured on fresh material, soon after collection.'
+    review: draft
+  - value: flash frozen
+    description: 'Frozen quickly after collection and kept frozen until measured.'
+    review: draft
+  - value: oven dried
+    description: 'Dried in an oven before measurement.'
+    review: draft
+Sensor_name:
+  title: Sensor name
+  description: Airborne imaging spectrometers.
+  review: draft
+  used_by:
+  - sensor_campaign.sensor_name
+  - granule.sensor_name
+  values:
+  - value: NEON AIS 1
+    description: 'NEON''s first imaging spectrometer (NIS-1), flown on the Airborne Observation Platform.'
+    review: draft
+  - value: NEON AIS 2
+    description: 'NEON''s second imaging spectrometer (NIS-2), flown on the Airborne Observation Platform.'
+    review: draft
+  - value: NEON AIS 3
+    description: 'NEON''s third imaging spectrometer (NIS-3), flown on the Airborne Observation Platform.'
+    review: draft
+  - value: AVIRIS-Classic
+    description: 'The original Airborne Visible/Infrared Imaging Spectrometer (AVIRIS), NASA JPL.'
+    review: draft
+  - value: AVIRIS-NG
+    description: 'AVIRIS Next Generation, NASA JPL.'
+    review: draft
+  - value: AVIRIS-3
+    description: 'The third instrument in the AVIRIS line, NASA JPL.'
+    review: draft
+  - value: AVIRIS-5
+    description: 'The fifth instrument in the AVIRIS line, NASA JPL.'
+    review: draft
+Trait:
+  title: Trait
+  description: Leaf traits that can be reported.
+  review: draft
+  used_by:
+  - leaf_traits.trait
+  values:
+  - value: wet weight
+    description: 'Fresh (wet) mass of the sample.'
+    review: draft
+  - value: dry weight
+    description: 'Mass of the sample after drying.'
+    review: draft
+  - value: lwc
+    description: 'Leaf water content.'
+    review: draft
+  - value: cfr
+    description: 'Chlorophyll fluorescence ratio.'
+    review: draft
+  - value: chl
+    description: 'Total chlorophyll.'
+    review: draft
+  - value: lma
+    description: 'Leaf mass per area: dry mass divided by leaf area.'
+    review: draft
+  - value: lai
+    description: 'Leaf area index: leaf area per unit of ground area.'
+    review: draft
+  - value: nitrogen
+    description: 'Nitrogen in the leaf material.'
+    review: draft
+  - value: phosphorus
+    description: 'Phosphorus in the leaf material.'
+    review: draft
+  - value: magnesium
+    description: 'Magnesium in the leaf material.'
+    review: draft
+  - value: potassium
+    description: 'Potassium in the leaf material.'
+    review: draft
+  - value: calcium
+    description: 'Calcium in the leaf material.'
+    review: draft
+  - value: sulfur
+    description: 'Sulfur in the leaf material.'
+    review: draft
+  - value: boron
+    description: 'Boron in the leaf material.'
+    review: draft
+  - value: iron
+    description: 'Iron in the leaf material.'
+    review: draft
+  - value: manganese
+    description: 'Manganese in the leaf material.'
+    review: draft
+  - value: copper
+    description: 'Copper in the leaf material.'
+    review: draft
+  - value: zinc
+    description: 'Zinc in the leaf material.'
+    review: draft
+  - value: aluminum
+    description: 'Aluminum in the leaf material.'
+    review: draft
+  - value: sodium
+    description: 'Sodium in the leaf material.'
+    review: draft
+  - value: d13C
+    description: 'Stable carbon isotope ratio (delta 13C).'
+    review: draft
+  - value: carbon
+    description: 'Carbon in the leaf material.'
+    review: draft
+  - value: chl a
+    description: 'Chlorophyll a.'
+    review: draft
+  - value: chl b
+    description: 'Chlorophyll b.'
+    review: draft
+  - value: carotenoids
+    description: 'Carotenoid pigments.'
+    review: draft
+  - value: d15N
+    description: 'Stable nitrogen isotope ratio (delta 15N).'
+    review: draft
+  - value: cn ratio
+    description: 'Ratio of carbon to nitrogen.'
+    review: draft
+  - value: cellulose
+    description: 'Cellulose in the leaf material.'
+    review: draft
+  - value: lignin
+    description: 'Lignin in the leaf material.'
+    review: draft
+  - value: dry mass fraction
+    description: 'Dry mass divided by fresh mass.'
+    review: draft
+Trait_method:
+  title: Trait method
+  description: How a trait value was obtained.
+  review: draft
+  used_by:
+  - leaf_traits.method
+  values:
+  - value: chemical analysis
+    description: 'Measured by laboratory chemical analysis.'
+    review: draft
+  - value: benchtop spectral plsr
+    description: 'Predicted from a benchtop leaf spectrum with a partial least squares regression (PLSR) model.'
+    review: draft
+  - value: field measured
+    description: 'Measured in the field, for example with a handheld instrument.'
+    review: draft
+  - value: weight based
+    description: 'Calculated from weighing the sample, for example fresh and dry mass.'
+    review: draft
+Trait_units:
+  title: Trait units
+  description: Units a trait value can be reported in.
+  review: draft
+  used_by:
+  - leaf_traits.units
+  values:
+  - value: g
+    description: 'Grams.'
+    review: draft
+  - value: percentage
+    description: 'Percent.'
+    review: draft
+  - value: ratio
+    description: 'A ratio, with no units.'
+    review: draft
+  - value: mg m-2
+    description: 'Milligrams per square metre.'
+    review: draft
+  - value: grams dry mass per g m2
+    description: 'Grams of dry mass per square metre of leaf area.'
+    review: draft
+  - value: concentration in percent dry mass
+    description: 'Percent of dry mass.'
+    review: draft
+  - value: concentration in ppm
+    description: 'Parts per million.'
+    review: draft
+  - value: permil
+    description: 'Parts per thousand, used for isotope ratios.'
+    review: draft
+  - value: mg g-1
+    description: 'Milligrams per gram.'
+    review: draft
+CANOPY_position:
+  title: Canopy position
+  description: Light environment of the sampled foliage.
+  review: draft
+  used_by:
+  - sample.canopy_position
+  values:
+  - value: partially shaded
+    description: 'Leaves partly in shade.'
+    review: draft
+  - value: full sun
+    description: 'Leaves in full sun.'
+    review: draft
+  - value: mostly shaded
+    description: 'Leaves mostly in shade.'
+    review: draft
+  - value: open grown
+    description: 'From a plant growing in the open, not under other plants.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+POLYGON_confidence:
+  title: Polygon confidence
+  description: The data provider's confidence in a plot's outline and/or location.
+  review: draft
+  used_by:
+  - plot_raster_intersect.polygon_confidence
+  values:
+  - value: high
+    description: 'The data provider is confident in the plot''s outline and/or location.'
+    review: draft
+  - value: medium
+    description: 'The data provider is fairly confident in the plot''s outline and/or location.'
+    review: draft
+  - value: low
+    description: 'The data provider is not confident in the plot''s outline and/or location.'
+    review: draft
+  - value: not recorded
+    description: The provider did not record this. Use it instead of leaving the cell blank.
+    review: draft
+TAXA:
+  title: Taxa
+  description: Taxa (species, or genus + 'spp') recorded for samples. Add new names with schema/add_enum_values.py.
+  review: draft
+  used_by:
+  - sample.taxa
+  values:
+  - Acomastylis rossii
+  - Agastache urticifolia
+  - Agrostis spp
+  - Alnus incana
+  - Anemone multifida
+  - Anemonastrum narcissiflorum
+  - Aquilegia coerulea
+  - Arnica mollis
+  - Arnica parryi
+  - Artemisia dracunculus
+  - Artemisia tridentata
+  - Populus tremuloides
+  - Bistorta bistortoides
+  - Betula glandulosa
+  - Salix boothii
+  - Salix brachycarpa
+  - Bromopsis inermis
+  - Calamagrostis stricta
+  - Carex aquatilis
+  - Carex hoodii
+  - Carex lenticularis
+  - Carex microptera
+  - Carex siccata
+  - Carex spp
+  - Carex utriculata
+  - Castilleja rhexiifolia
+  - Castilleja sulphurea
+  - Clementsia rhodantha
+  - Corydalis caseana
+  - Delphinium barbeyi
+  - Deschampsia cespitosa
+  - Distegia involucrata
+  - Salix drummondiana
+  - Dugaldia hoopesii
+  - Sambucus microbotrys
+  - Elymus lanceolatus
+  - Elymus spp
+  - Picea engelmannii
+  - Erigeron glacialis
+  - Erigeron speciosus
+  - Erythronium grandiflorum
+  - Eucephalus engelmannii
+  - Festuca idahoensis
+  - Festuca thurberi
+  - Festuca spp
+  - Chamerion danielsii
+  - Frasera speciosa
+  - Fragaria virgiana
+  - Galium boreale
+  - Geranium richardsonii
+  - Salix geyeriana
+  - Salix glauca
+  - Ribes montigenum
+  - Heliomeris multiflora
+  - Helianthella quinquenervis
+  - Heracleum maximum
+  - Heterotheca villosa
+  - Hydrophyllum fendleri
+  - Iris missouriensis
+  - Juncus arcticus
+  - Juniperus communis
+  - Lathyrus lanszwertii
+  - Ligusticum porteri
+  - Linum lewisii
+  - Pinus contorta
+  - Lupinus argenteus
+  - Lupinus bakeri
+  - Mertensia ciliata
+  - Mertensia lanceolata
+  - Osmorhiza occidentalis
+  - Pedicularis groenlandica
+  - Pentaphylloides floribunda
+  - Salix planifolia
+  - Poa compressa
+  - Poa leptocoma
+  - Poa secunda
+  - Potentilla pulcherrima
+  - Pseudocymopterus montanus
+  - Psychrophila leptosepala
+  - Pyrrocoma crocea
+  - Rubus idaeus
+  - Tolmachevia integrifolia
+  - Rumex densiflorus
+  - Senecio crassulus
+  - Senecio serra
+  - Senecio triangularis
+  - Sibbaldia procumbens
+  - Symphoricarpos rotundifolius
+  - Solidago spp
+  - Sorbus scopulina
+  - Abies lasiocarpa
+  - Symphyotrichum spp
+  - Thalictrum fendleri
+  - Vaccinium cespitosum
+  - Valeriana edulis
+  - Valeriana occidentalis
+  - Veratrum tenuipetalum
+  - Vicia americana
+  - Salix spp
+  - Salix wolfii
+  - Wyethia amplexicaulis
+  - Wyethia spp
+  - Amelanchier alnifolia
+  - Juniperus scopulorum
+  - Ribes cereum
+  - Purshia tridentata
+  - Acer glabrum
+  - Salix monticola
+  - Holodiscus discolor
+  - Dasiphora fruticosa
+  - Lonicera involucrata
+  - Prunus virginiana
+  - Salix scouleriana
+  - Sambucus racemosa
+  - Ribes inerme
+  - Ribes wolfii
+  - Artemisia cana
+  - Cornus sericea
+  - Pseudotsuga menziessii
+  - Pinus ponderosa
+  - Pinus flexilis
+  - Populus angustifolia
+  - Brassica nigra
+  - Silybum marianum
+  - Erodium moschatum
+  - Quercus agrifolia
+  - Avena barbata
+  - Amsinckia menziesii
+  - Bromus diandrus
+  - Avena fatua
+  - Ramalina menziesii
+  - Quercus douglasii
+  - Eschscholzia californica
+  - Salvia leucophylla
+  - Artemisia californica
+  - Calandrinia menzieszii
+  - Lupinus nanus
+  - Quercus wislizeni
+  - Erodium cicutarium
+  - Centaurea melitensis
+  - Stipa pulchra
+  - Frangula californica
+  - Rhamnus crocea
+  - Acmispon glaber
+  - Erodium sp
+  - Hazardia squarrosa
+  - Medicago polymorpha
+  - Pinus sabiniana
+  - Bromus tectorum
+  - Eriodictyon tomentosum
+  - Pinus coulteri
+  - Ceanothus cuneatus
+  - Quercus lobata
+  - Salix lasiolepis
+  - Notholithocarpus densiflorus
+  - Adenostoma fasciculatum
+  - Eriogonum fasciculatum
+  - Hesperoyucca whipplei
+  - Rhus integrifolia
+  - Baccharis pilularis
+  - Hesperocyparis macrocarpa
+  - Elymus condensatus
+  - Phoradendron leucarpum
+  - Toxicoscordion fremontii
+  - Encelia californica
+  - Populus trichocarpa
+  - Leptosyne gigantea
+  - Carpobrotus edulis
+  - Croton setiger
+  - Lepidium nitidum
+  - Plantago erecta
+  - Calystegia macrostegia
+  - Schinus molle
+  - Eriogonum elonongatum
+  - Mimulus aurantiacus
+  - Arctostaphylos purissima
+  - Sambucus nigra
+  - Acacia pycnantha
+  - Thysanocarpus laciniatus
+  - Sisyrinchium bellum
+  - Arctostaphylos glandulosa
+  - Lupinus excubitus
+  - Quercus crysolepis
+  - Pseudotsuga macrocarpa
+  - Hypochaeris glabra
+  - Hordeum murinum
+  - Corethrogyne filaginifolia
+  - Lupinus arboreus
+  - Salvia mellifera
+  - Ceanothus integerrimus
+  - Spergularia villosa
+  - Platanus racemosa
+  - Chlorogalum pomeridianum
+  - Plagiobothrys nothofulvus
+  - Vicia villosa
+  - Astragalus brautonii
+  - Lupinus bicolor
+  - Heteromeles arbutifolia
+  - Grindelia camporum
+  - Quercus sp
+  - Quercus parvula
+  - Quercus berberidifolia
+  - Baccharis salicifolia
+  - Populus fremontii
+  - Juglans californica
+  - Stipa lepida
+  - Malacothamnus fasciculatus
+  - Anemopsis californica
+  - Pinus muricata
+  - Ericameria ericoides
+  - Eucalyptus globulus
+  - Dendromecon rigida
+  - Isocoma menziesii
+  - Rosa californica
+  - Pseudognaphalium californicum
+  - Juncus mexicanus
+  - Carex pansa
+  - Juncus patens
+  - Juniperus californica
+  - Cotula coronopifolia
+  - Distichlis spicata
+  - Juncus xiphioides
+  - Eleocharis macrostachya
+  - Elymus triticoides
+  - Elymus glaucus
+  - Pinus jeffreyi
+  - Baccharis glutinosa
+  - Muhlenbergia rigens
+  - Asclepias fascicularis
+  - Deinandra increscens
+  - Festuca perennis
+  - Jaumea carnosa
+  - Salicornia pacifica
+  - Frankenia salina
+  - Arthrocnemum subterminale
+  - not recorded

@@ -1,0 +1,354 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 1450 860" width="1450" height="860" font-family="Arial, Helvetica, sans-serif">
+<rect y="50" width="1450" height="860" fill="#fff"/>
+<rect x="396" y="66" width="298" height="178" fill="#FFDDBB"/>
+<rect x="756" y="66" width="298" height="162" fill="#EBEBEB"/>
+<rect x="396" y="276" width="298" height="210" fill="#F3F0E4"/>
+<rect x="756" y="248" width="298" height="274" fill="#EBEBEB"/>
+<rect x="396" y="556" width="298" height="226" fill="#E8EEF8"/>
+<rect x="36" y="426" width="298" height="402" fill="#E4EFE1"/>
+<rect x="1116" y="426" width="298" height="418" fill="#EBEBEB"/>
+<path d="M770,158.0 H722 V158.0 H680" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="759" y1="158.0" x2="770" y2="152.5" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="158.0" x2="770" y2="158.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="158.0" x2="770" y2="163.5" stroke="#333" stroke-width="1.2"/>
+<line x1="688" y1="153.0" x2="688" y2="163.0" stroke="#333" stroke-width="1.2"/>
+<path d="M770,356.0 H744 V142.0 H680" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="759" y1="356.0" x2="770" y2="350.5" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="356.0" x2="770" y2="356.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="356.0" x2="770" y2="361.5" stroke="#333" stroke-width="1.2"/>
+<line x1="688" y1="137.0" x2="688" y2="147.0" stroke="#333" stroke-width="1.2"/>
+<path d="M410,336.0 H386 V126.0 H410" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="399" y1="336.0" x2="410" y2="330.5" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="336.0" x2="410" y2="336.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="336.0" x2="410" y2="341.5" stroke="#333" stroke-width="1.2"/>
+<line x1="402" y1="121.0" x2="402" y2="131.0" stroke="#333" stroke-width="1.2"/>
+<path d="M410,616.0 H372 V126.0 H410" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="399" y1="616.0" x2="410" y2="610.5" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="616.0" x2="410" y2="616.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="616.0" x2="410" y2="621.5" stroke="#333" stroke-width="1.2"/>
+<line x1="402" y1="121.0" x2="402" y2="131.0" stroke="#333" stroke-width="1.2"/>
+<path d="M680,648.0 H712 V308.0 H770" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="691" y1="648.0" x2="680" y2="642.5" stroke="#333" stroke-width="1.2"/>
+<line x1="691" y1="648.0" x2="680" y2="648.0" stroke="#333" stroke-width="1.2"/>
+<line x1="691" y1="648.0" x2="680" y2="653.5" stroke="#333" stroke-width="1.2"/>
+<line x1="762" y1="303.0" x2="762" y2="313.0" stroke="#333" stroke-width="1.2"/>
+<path d="M320,502.0 H360 V632.0 H410" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="331" y1="502.0" x2="320" y2="496.5" stroke="#333" stroke-width="1.2"/>
+<line x1="331" y1="502.0" x2="320" y2="502.0" stroke="#333" stroke-width="1.2"/>
+<line x1="331" y1="502.0" x2="320" y2="507.5" stroke="#333" stroke-width="1.2"/>
+<line x1="402" y1="627.0" x2="402" y2="637.0" stroke="#333" stroke-width="1.2"/>
+<path d="M1130,502.0 H1082 V632.0 H680" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="1119" y1="502.0" x2="1130" y2="496.5" stroke="#333" stroke-width="1.2"/>
+<line x1="1119" y1="502.0" x2="1130" y2="502.0" stroke="#333" stroke-width="1.2"/>
+<line x1="1119" y1="502.0" x2="1130" y2="507.5" stroke="#333" stroke-width="1.2"/>
+<line x1="688" y1="627.0" x2="688" y2="637.0" stroke="#333" stroke-width="1.2"/>
+<path d="M1130,518.0 H1100 V308.0 H1040" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="1119" y1="518.0" x2="1130" y2="512.5" stroke="#333" stroke-width="1.2"/>
+<line x1="1119" y1="518.0" x2="1130" y2="518.0" stroke="#333" stroke-width="1.2"/>
+<line x1="1119" y1="518.0" x2="1130" y2="523.5" stroke="#333" stroke-width="1.2"/>
+<line x1="1048" y1="303.0" x2="1048" y2="313.0" stroke="#333" stroke-width="1.2"/>
+<rect x="410" y="80" width="270" height="150" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="410" y="80" width="270" height="38" fill="#F5A75E" stroke="#555" stroke-width="0.8"/>
+<text x="418" y="96" font-size="12" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">campaign_metadata.csv</text>
+<text x="418" y="111" font-size="9.5" font-weight="normal" font-style="normal" fill="#222" text-anchor="start">→ campaign, sensor_campaign</text>
+<text x="415" y="129.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="129.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">campaign_name</text>
+<text x="674" y="129.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CAMPAIGN_name</text>
+<rect x="410.4" y="134" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="415" y="145.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="145.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">sensor_name</text>
+<text x="674" y="145.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Sensor_name</text>
+<text x="415" y="161.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="161.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">sensor_date</text>
+<text x="674" y="161.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">date</text>
+<rect x="410.4" y="166" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="438" y="177.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">elevation_source</text>
+<text x="674" y="177.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">ELEVATION_source</text>
+<text x="438" y="193.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">primary_funding_source</text>
+<text x="674" y="193.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="410.4" y="198" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="438" y="209.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">data_repository</text>
+<text x="674" y="209.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Repository</text>
+<text x="438" y="225.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">taxa_system</text>
+<text x="674" y="225.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="770" y="80" width="270" height="134" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="770" y="80" width="270" height="38" fill="#B4B4B4" stroke="#555" stroke-width="0.8"/>
+<text x="778" y="96" font-size="12" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">wavelengths.csv</text>
+<text x="778" y="111" font-size="9.5" font-weight="normal" font-style="normal" fill="#222" text-anchor="start">→ sensor_campaign (band arrays)</text>
+<text x="775" y="129.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="785" y="129.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="798" y="129.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">campaign_name</text>
+<text x="1034" y="129.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CAMPAIGN_name</text>
+<rect x="770.4" y="134" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="775" y="145.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="785" y="145.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="798" y="145.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">sensor_name</text>
+<text x="1034" y="145.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Sensor_name</text>
+<text x="775" y="161.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="785" y="161.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="798" y="161.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">sensor_date</text>
+<text x="1034" y="161.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">date</text>
+<rect x="770.4" y="166" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="775" y="177.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="798" y="177.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">band</text>
+<text x="1034" y="177.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">integer</text>
+<text x="798" y="193.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">wavelength</text>
+<text x="1034" y="193.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="770.4" y="198" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="798" y="209.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">fwhm</text>
+<text x="1034" y="209.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="410" y="290" width="270" height="182" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="410" y="290" width="270" height="38" fill="#D8CFA6" stroke="#555" stroke-width="0.8"/>
+<text x="418" y="306" font-size="12" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">doi.csv</text>
+<text x="418" y="321" font-size="9.5" font-weight="normal" font-style="normal" fill="#222" text-anchor="start">→ doi</text>
+<text x="415" y="339.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="425" y="339.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="438" y="339.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">campaign_name</text>
+<text x="674" y="339.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CAMPAIGN_name</text>
+<rect x="410.4" y="344" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="415" y="355.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="355.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">doi</text>
+<text x="674" y="355.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<text x="415" y="371.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="371.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">role</text>
+<text x="674" y="371.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">DOI_role</text>
+<rect x="410.4" y="376" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="438" y="387.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">citation_text</text>
+<text x="674" y="387.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<text x="415" y="403.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="403.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">sensor_name</text>
+<text x="674" y="403.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Sensor_name</text>
+<rect x="410.4" y="408" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="415" y="419.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="419.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">plot_method</text>
+<text x="674" y="419.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">PLOT_method</text>
+<text x="415" y="435.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="435.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">trait</text>
+<text x="674" y="435.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Trait</text>
+<rect x="410.4" y="440" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="415" y="451.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="451.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">trait_method</text>
+<text x="674" y="451.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Trait_method</text>
+<text x="415" y="467.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="467.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">site_ids</text>
+<text x="674" y="467.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar[]</text>
+<rect x="770" y="262" width="270" height="246" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="770" y="262" width="270" height="38" fill="#B4B4B4" stroke="#555" stroke-width="0.8"/>
+<text x="778" y="278" font-size="12" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">granule_metadata.csv</text>
+<text x="778" y="293" font-size="9.5" font-weight="normal" font-style="normal" fill="#222" text-anchor="start">→ granule</text>
+<text x="775" y="311.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="798" y="311.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">granule_id</text>
+<text x="1034" y="311.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="770.4" y="316" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="785" y="327.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="798" y="327.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">campaign_name</text>
+<text x="1034" y="327.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CAMPAIGN_name</text>
+<text x="785" y="343.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="798" y="343.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">sensor_name</text>
+<text x="1034" y="343.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Sensor_name</text>
+<rect x="770.4" y="348" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="785" y="359.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="798" y="359.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">sensor_date</text>
+<text x="1034" y="359.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">date</text>
+<text x="798" y="375.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">acquisition_date</text>
+<text x="1034" y="375.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">date</text>
+<rect x="770.4" y="380" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="798" y="391.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">acquisition_start_time</text>
+<text x="1034" y="391.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">time</text>
+<text x="798" y="407.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">cloudy_conditions</text>
+<text x="1034" y="407.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CLOUD_conditions</text>
+<rect x="770.4" y="412" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="798" y="423.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">cloud_type</text>
+<text x="1034" y="423.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CLOUD_type</text>
+<text x="798" y="439.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">gsd</text>
+<text x="1034" y="439.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="770.4" y="444" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="798" y="455.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">raster_epsg</text>
+<text x="1034" y="455.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">integer</text>
+<text x="798" y="471.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">flightline_id</text>
+<text x="1034" y="471.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="770.4" y="476" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="798" y="487.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">granule_rad_url</text>
+<text x="1034" y="487.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<text x="798" y="503.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">granule_refl_url</text>
+<text x="1034" y="503.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="410" y="570" width="270" height="198" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="410" y="570" width="270" height="38" fill="#8FB0D0" stroke="#555" stroke-width="0.8"/>
+<text x="418" y="586" font-size="12" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">plots.geojson</text>
+<text x="418" y="601" font-size="9.5" font-weight="normal" font-style="normal" fill="#222" text-anchor="start">→ plot_shape, plot, plot_raster_intersect</text>
+<text x="415" y="619.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="425" y="619.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="438" y="619.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">campaign_name</text>
+<text x="674" y="619.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CAMPAIGN_name</text>
+<rect x="410.4" y="624" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="415" y="635.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="438" y="635.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">plot_name</text>
+<text x="674" y="635.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<text x="415" y="651.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="425" y="651.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="438" y="651.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">granule_id</text>
+<text x="674" y="651.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="410.4" y="656" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="438" y="667.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">geometry</text>
+<text x="674" y="667.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Point | Polygon</text>
+<text x="438" y="683.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">site_id</text>
+<text x="674" y="683.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="410.4" y="688" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="438" y="699.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">plot_method</text>
+<text x="674" y="699.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">PLOT_method</text>
+<text x="438" y="715.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">extraction_method</text>
+<text x="674" y="715.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">EXTRACTION_method</text>
+<rect x="410.4" y="720" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="438" y="731.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">delineation_method</text>
+<text x="674" y="731.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">DELINEATION_method</text>
+<text x="438" y="747.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">shape_aligned_to_granule</text>
+<text x="674" y="747.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">boolean</text>
+<rect x="410.4" y="752" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="438" y="763.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">polygon_confidence</text>
+<text x="674" y="763.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">POLYGON_confidence</text>
+<rect x="50" y="440" width="270" height="374" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="50" y="440" width="270" height="38" fill="#93C68C" stroke="#555" stroke-width="0.8"/>
+<text x="58" y="456" font-size="12" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">traits.csv</text>
+<text x="58" y="471" font-size="9.5" font-weight="normal" font-style="normal" fill="#222" text-anchor="start">→ insitu_plot_event, sample, leaf_traits</text>
+<text x="55" y="489.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="65" y="489.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="78" y="489.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">campaign_name</text>
+<text x="314" y="489.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CAMPAIGN_name</text>
+<rect x="50.4" y="494" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="55" y="505.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="65" y="505.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="78" y="505.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">plot_name</text>
+<text x="314" y="505.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<text x="55" y="521.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="78" y="521.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">collection_date</text>
+<text x="314" y="521.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">date</text>
+<rect x="50.4" y="526" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="55" y="537.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="78" y="537.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">sample_name</text>
+<text x="314" y="537.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<text x="78" y="553.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">plot_veg_type</text>
+<text x="314" y="553.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">VEGETATION_type</text>
+<rect x="50.4" y="558" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="78" y="569.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">subplot_cover_method</text>
+<text x="314" y="569.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">SUBPLOT_cover_method</text>
+<text x="78" y="585.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">floristic_survey</text>
+<text x="314" y="585.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">boolean</text>
+<rect x="50.4" y="590" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="78" y="601.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">taxa</text>
+<text x="314" y="601.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">TAXA</text>
+<text x="78" y="617.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">veg_or_cover_type</text>
+<text x="314" y="617.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">VEG_or_cover_type</text>
+<rect x="50.4" y="622" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="78" y="633.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">phenophase</text>
+<text x="314" y="633.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">PHENOPHASE</text>
+<text x="78" y="649.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">sample_fc_class</text>
+<text x="314" y="649.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">FRACTIONAL_class</text>
+<rect x="50.4" y="654" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="78" y="665.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">sample_fc_percent</text>
+<text x="314" y="665.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">integer</text>
+<text x="78" y="681.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">plant_status</text>
+<text x="314" y="681.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">PLANT_status</text>
+<rect x="50.4" y="686" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="78" y="697.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">canopy_position</text>
+<text x="314" y="697.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CANOPY_position</text>
+<text x="55" y="713.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="78" y="713.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">trait</text>
+<text x="314" y="713.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Trait</text>
+<rect x="50.4" y="718" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="78" y="729.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">value</text>
+<text x="314" y="729.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="55" y="745.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="78" y="745.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">method</text>
+<text x="314" y="745.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Trait_method</text>
+<rect x="50.4" y="750" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="55" y="761.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="78" y="761.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">handling</text>
+<text x="314" y="761.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Sample_handling</text>
+<text x="55" y="777.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="78" y="777.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">units</text>
+<text x="314" y="777.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Trait_units</text>
+<rect x="50.4" y="782" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="78" y="793.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">error</text>
+<text x="314" y="793.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="78" y="809.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">error_type</text>
+<text x="314" y="809.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Error_type</text>
+<rect x="1130" y="440" width="270" height="390" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="1130" y="440" width="270" height="38" fill="#B4B4B4" stroke="#555" stroke-width="0.8"/>
+<text x="1138" y="456" font-size="12" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">spectra.csv</text>
+<text x="1138" y="471" font-size="9.5" font-weight="normal" font-style="normal" fill="#222" text-anchor="start">→ pixel, extracted_spectra</text>
+<text x="1135" y="489.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="1145" y="489.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="1158" y="489.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">campaign_name</text>
+<text x="1394" y="489.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">CAMPAIGN_name</text>
+<rect x="1130.4" y="494" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1135" y="505.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="1145" y="505.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="1158" y="505.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">plot_name</text>
+<text x="1394" y="505.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<text x="1135" y="521.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="1145" y="521.5" font-size="8" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R</text>
+<text x="1158" y="521.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">granule_id</text>
+<text x="1394" y="521.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">varchar</text>
+<rect x="1130.4" y="526" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1135" y="537.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="1158" y="537.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">glt_row</text>
+<text x="1394" y="537.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">integer</text>
+<text x="1135" y="553.5" font-size="8" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K</text>
+<text x="1158" y="553.5" font-size="10" font-weight="bold" font-style="normal" fill="#111" text-anchor="start">glt_column</text>
+<text x="1394" y="553.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">integer</text>
+<rect x="1130.4" y="558" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="569.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">sensor_name</text>
+<text x="1394" y="569.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">Sensor_name</text>
+<text x="1158" y="585.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">lon</text>
+<text x="1394" y="585.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="1130.4" y="590" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="601.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">lat</text>
+<text x="1394" y="601.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="1158" y="617.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">elevation</text>
+<text x="1394" y="617.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="1130.4" y="622" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="633.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">path_length</text>
+<text x="1394" y="633.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="1158" y="649.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">to_sensor_azimuth</text>
+<text x="1394" y="649.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="1130.4" y="654" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="665.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">to_sensor_zenith</text>
+<text x="1394" y="665.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="1158" y="681.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">to_sun_azimuth</text>
+<text x="1394" y="681.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="1130.4" y="686" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="697.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">to_sun_zenith</text>
+<text x="1394" y="697.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="1158" y="713.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">solar_phase</text>
+<text x="1394" y="713.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="1130.4" y="718" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="729.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">slope</text>
+<text x="1394" y="729.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="1158" y="745.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">aspect</text>
+<text x="1394" y="745.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="1130.4" y="750" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="761.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">utc_time</text>
+<text x="1394" y="761.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="1158" y="777.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">cosine_i</text>
+<text x="1394" y="777.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<rect x="1130.4" y="782" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="793.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">raw_cosine_i</text>
+<text x="1394" y="793.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real</text>
+<text x="1158" y="809.5" font-size="10" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">shade_mask</text>
+<text x="1394" y="809.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">boolean</text>
+<rect x="1130.4" y="814" width="269.2" height="16" fill="#F5F5F5"/>
+<text x="1158" y="825.5" font-size="10" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">0, 1, … N (radiance)</text>
+<text x="1394" y="825.5" font-size="8" font-weight="normal" font-style="normal" fill="#666" text-anchor="end">real per band</text>
+<line x1="36" x2="1414" y1="864" y2="864" stroke="#ccc"/>
+<text x="36" y="888" font-size="13" font-weight="bold" font-style="normal" fill="#B8860B" text-anchor="start">K:</text>
+<text x="56" y="888" font-size="13" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">part of the file's unique key</text>
+<text x="272" y="888" font-size="13" font-weight="bold" font-style="normal" fill="#555" text-anchor="start">R:</text>
+<text x="292" y="888" font-size="13" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">reference to another file</text>
+<line x1="490" y1="884" x2="542" y2="884" stroke="#333"/>
+<line x1="501" y1="884" x2="490" y2="878.5" stroke="#333" stroke-width="1.2"/>
+<line x1="501" y1="884" x2="490" y2="884" stroke="#333" stroke-width="1.2"/>
+<line x1="501" y1="884" x2="490" y2="889.5" stroke="#333" stroke-width="1.2"/>
+<line x1="534" y1="879" x2="534" y2="889" stroke="#333" stroke-width="1.2"/>
+<text x="556" y="888" font-size="13" font-weight="normal" font-style="normal" fill="#111" text-anchor="start">referenced rows must be in the bundle or already in the database</text>
+<text x="1030" y="888" font-size="13" font-weight="normal" font-style="italic" fill="#777" text-anchor="start">optional: column may be left blank</text>
+</svg>

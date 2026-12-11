@@ -1,0 +1,47 @@
+name: output_pixel_rfl
+title: Pixel reflectance
+section: raster
+description: 'Surface reflectance and its uncertainty for a pixel, retrieved from the stored radiance with a
+  per-pixel ISOFIT atmospheric correction in the PLANTS processing pipeline. Not submitted by data
+  providers.'
+grain: One row per pixel.
+bundle_file: null
+review: draft
+fields:
+- name: pixel_id
+  type: integer
+  title: Pixel ID
+  description: The pixel this reflectance belongs to.
+  constraints:
+    required: true
+  provided_by: system
+  review: draft
+- name: reflectance
+  type: array
+  title: Reflectance
+  description: 'Surface reflectance, from 0 to 1, one value per band.'
+  arrayItem:
+    type: number
+  constraints:
+    required: true
+  provided_by: pipeline
+  review: draft
+- name: uncertainty_ref
+  type: array
+  title: Uncertainty ref
+  description: 'Uncertainty of the reflectance as reported by ISOFIT, one value per band.'
+  arrayItem:
+    type: number
+  constraints:
+    required: true
+  provided_by: pipeline
+  review: draft
+primaryKey:
+- pixel_id
+foreignKeys:
+- fields:
+  - pixel_id
+  reference:
+    resource: pixel
+    fields:
+    - pixel_id

@@ -1,0 +1,44 @@
+name: sbg-plants
+title: SBG PLANTS data dictionary
+description: Columns, keys and controlled vocabularies of the vswir_plants database and of the seven-file
+  ingestion bundle.
+schema_version: plants_v5
+sections:
+- id: campaign
+  title: Campaign and DOIs
+  description: The campaign each plot and granule belongs to, and the DOIs to cite for its data.
+  tables:
+  - campaign
+  - doi
+- id: traits
+  title: Plot characteristics and field observations
+  description: 'What was sampled, and each field visit: the plot, the visits to it, the samples taken
+    and the traits measured on them.'
+  tables:
+  - plot
+  - insitu_plot_event
+  - sample
+  - leaf_traits
+- id: plots
+  title: Geospatial link
+  description: Where each plot is on the ground, and every granule that covers it, with how pixels were
+    taken from that granule.
+  tables:
+  - plot_shape
+  - plot_raster_intersect
+- id: raster
+  title: Sensor characteristics and image observations
+  description: The sensor and its bands, the image granules it flew, the pixels extracted from them, and
+    the radiance of each pixel.
+  tables:
+  - sensor_campaign
+  - granule
+  - pixel
+  - extracted_spectra
+- id: outputs
+  title: PLANTS generated outputs
+  description: Products the PLANTS processing pipelines derive from the stored radiance. The current release
+    includes surface reflectance for each pixel; fractional cover and canopy water content are in progress.
+  tables:
+  - output_pixel_rfl
+  - output_pixel_data_products

@@ -1,0 +1,137 @@
+name: granule
+title: Granule
+section: raster
+description: 'An image granule that a campaign''s plots intersect, with its acquisition time, sky
+  conditions, pixel size and map projection. A granule is the smallest image unit in the database: a whole
+  flightline, or part of one when the provider splits flightlines, as recent AVIRIS deliveries to NASA
+  Earthdata do.'
+grain: 'One row per granule.'
+bundle_file: granule_metadata.csv
+review: draft
+fields:
+- name: granule_id
+  type: string
+  title: Granule ID
+  description: 'Unique identifier of the granule.'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: campaign_name
+  type: string
+  title: Campaign name
+  description: 'Name of the campaign.'
+  enum: CAMPAIGN_name
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: sensor_name
+  type: string
+  title: Sensor name
+  description: Airborne imaging spectrometer that acquired the data.
+  enum: Sensor_name
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: sensor_date
+  type: date
+  title: Sensor date
+  description: 'Links the granule to the band centres and widths in use when it was flown (see
+    sensor_campaign.sensor_date).'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: acquisition_start_time
+  type: time
+  title: Acquisition start time
+  description: 'Start time of the acquisition, in UTC (HH:MM:SS).'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: acquisition_date
+  type: date
+  title: Acquisition date
+  description: 'Date of the acquisition, in UTC (YYYY-MM-DD).'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: granule_rad_url
+  type: string
+  title: Granule radiance URL
+  description: URL of the radiance product for this granule, if publicly available.
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: granule_refl_url
+  type: string
+  title: Granule reflectance URL
+  description: 'URL of the provider''s own reflectance product for this granule, if publicly available. This
+    is not the reflectance produced by the PLANTS processing pipeline.'
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: flightline_id
+  type: string
+  title: Flightline ID
+  description: 'Flightline identifier. The same as granule_id when the provider delivers image data as whole
+    flightlines, like NEON.'
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: cloudy_conditions
+  type: string
+  title: Cloudy conditions
+  description: Fraction of sky covered by cloud during the acquisition.
+  enum: CLOUD_conditions
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: cloud_type
+  type: string
+  title: Cloud type
+  description: Type of cloud present during the acquisition and whether the sun was obscured.
+  enum: CLOUD_type
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: gsd
+  type: number
+  title: GSD
+  description: 'Ground sampling distance: the pixel size of the granule.'
+  constraints:
+    required: true
+  units: m
+  provided_by: provider
+  review: draft
+- name: raster_epsg
+  type: integer
+  title: Raster EPSG
+  description: 'EPSG code of the map projection of the original raster granule, as the number only (e.g.
+    EPSG:32617 is listed as 32617).'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+primaryKey:
+- granule_id
+foreignKeys:
+- fields:
+  - campaign_name
+  - sensor_name
+  - sensor_date
+  reference:
+    resource: sensor_campaign
+    fields:
+    - campaign_name
+    - sensor_name
+    - sensor_date

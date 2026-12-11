@@ -1,0 +1,125 @@
+name: leaf_traits
+title: Leaf trait measurement
+section: traits
+description: 'A trait measurement for a sample, with its method, units and uncertainty. Not every plot or
+  sample in a campaign needs trait measurements.'
+grain: One row per trait measurement (long format).
+bundle_file: traits.csv
+review: draft
+fields:
+- name: trait_id
+  type: integer
+  title: Trait ID
+  description: Database-generated measurement identifier.
+  constraints:
+    required: true
+  provided_by: system
+  review: draft
+- name: sample_name
+  type: string
+  title: Sample name
+  description: Provider's identifier for the sample. Unique within a plot and collection date.
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: plot_id
+  type: integer
+  title: Plot ID
+  description: 'Database-generated plot identifier.'
+  constraints:
+    required: true
+  provided_by: system
+  bundle_column: plot_name + campaign_name
+  review: draft
+- name: collection_date
+  type: date
+  title: Collection date
+  description: Date the field data were collected (YYYY-MM-DD).
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: trait
+  type: string
+  title: Trait
+  description: Which leaf trait was measured.
+  enum: Trait
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: value
+  type: number
+  title: Value
+  description: Measured value of the trait, in the unit given by the units column.
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: method
+  type: string
+  title: Method
+  description: How the trait value was obtained.
+  enum: Trait_method
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: handling
+  type: string
+  title: Handling
+  description: State of the leaf material when measured.
+  enum: Sample_handling
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: units
+  type: string
+  title: Units
+  description: Unit of value.
+  enum: Trait_units
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: error
+  type: number
+  title: Error
+  description: Uncertainty of value, in the same units. Optional; error_type is required whenever error
+    is given.
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: error_type
+  type: string
+  title: Error type
+  description: Type of statistic the error is, such as a standard deviation.
+  enum: Error_type
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+primaryKey:
+- trait_id
+foreignKeys:
+- fields:
+  - plot_id
+  - collection_date
+  - sample_name
+  reference:
+    resource: sample
+    fields:
+    - plot_id
+    - collection_date
+    - sample_name
+uniqueKeys:
+- - plot_id
+  - collection_date
+  - sample_name
+  - trait
+  - method
+  - handling
+  - units

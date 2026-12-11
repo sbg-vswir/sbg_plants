@@ -1,0 +1,37 @@
+name: extracted_spectra
+title: Extracted radiance spectra
+section: raster
+description: 'The at-sensor radiance spectrum of a pixel, as an array with one value per band.'
+grain: One row per pixel.
+bundle_file: spectra.csv
+review: draft
+fields:
+- name: pixel_id
+  type: integer
+  title: Pixel ID
+  description: The pixel this spectrum belongs to.
+  constraints:
+    required: true
+  provided_by: system
+  review: draft
+- name: radiance
+  type: array
+  title: Radiance
+  description: 'At-sensor radiance, in µW cm⁻² sr⁻¹ nm⁻¹, one value per band in band order. The array has as
+    many values as the sensor has wavelengths in sensor_campaign.'
+  arrayItem:
+    type: number
+  constraints:
+    required: false
+  provided_by: provider
+  bundle_column: band columns 0..N (spectra.csv)
+  review: draft
+primaryKey:
+- pixel_id
+foreignKeys:
+- fields:
+  - pixel_id
+  reference:
+    resource: pixel
+    fields:
+    - pixel_id

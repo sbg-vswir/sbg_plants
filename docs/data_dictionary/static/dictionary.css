@@ -1,0 +1,114 @@
+/* Styling for the generated data dictionary pages. */
+
+/* the six-column tables need more room than the theme's default 800px */
+.wy-nav-content { max-width: 1250px; }
+
+/* the theme forces table cells onto one line and scrolls sideways; let text wrap instead */
+.wy-table-responsive { overflow: visible; }
+.wy-table-responsive table td, .wy-table-responsive table th { white-space: normal !important; }
+
+table.dd-schema, table.dd-vocab {
+  width: 100%;
+  table-layout: fixed;
+  border: 1px solid #d0d7de;
+  border-left: 4px solid #2980b9;
+  border-collapse: collapse;
+  margin-bottom: 0.8em;
+}
+.rst-content table.dd-schema th, .rst-content table.dd-vocab th {
+  background: #eaf2f8;
+  color: #3b4650;
+  border: none;
+  border-bottom: 1px solid #d0d7de;
+  padding: 7px 10px;
+  text-align: left;
+}
+.rst-content table.dd-schema td, .rst-content table.dd-vocab td {
+  border: none;
+  border-top: 1px solid #e6eaee;
+  padding: 6px 10px;
+  vertical-align: top;
+  background: #fff;
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.rst-content table.dd-schema td:first-child, .rst-content table.dd-vocab td:first-child { background: #f4f6f8; }
+.rst-content table.dd-schema td p, .rst-content table.dd-vocab td p,
+.rst-content table.dd-schema th p, .rst-content table.dd-vocab th p {
+  margin: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+.rst-content table.dd-schema td code, .rst-content table.dd-vocab td code { font-size: 92%; white-space: normal; }
+
+/* primary / foreign key markers next to a column name */
+.dd-key {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  vertical-align: middle;
+}
+.dd-pk { background: #2c3e50; color: #fff; }
+a.dd-fk, a.dd-fk:visited, span.dd-fk { background: #fff; color: #2980b9; border: 1px solid #2980b9; }
+a.dd-fk:hover { background: #2980b9; color: #fff; }
+
+.dd-units { color: #6b7680; font-size: 0.92em; }
+
+details.dd-details {
+  border: 1px solid #d0d7de;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 1.2em;
+  background: #fafbfc;
+}
+details.dd-details summary { cursor: pointer; font-weight: 600; }
+
+/* example values: quiet grey, so they are not mistaken for column names or allowed values */
+.dd-ex { color: #6b7680; font-style: italic; }
+
+/* jump targets used by the clickable figures */
+.dd-anchor { scroll-margin-top: 20px; }
+table.dd-schema tr:has(.dd-anchor:target) td { background: #fff4d6; }
+
+.dd-figure { border: 1px solid #d0d7de; border-radius: 4px; padding: 6px; background: #fff; overflow-x: auto; margin-bottom: 1.2em; }
+.dd-figure svg { display: block; width: 100%; min-width: 900px; height: auto; }
+.dd-figure a.dd-svg-link { cursor: pointer; }
+.dd-figure a.dd-svg-link:hover text { fill: #2980b9; text-decoration: underline; }
+
+/* seven narrow columns: smaller text, and no mid-word breaks */
+.rst-content table.dd-datasets td, .rst-content table.dd-datasets th { font-size: 0.8em; overflow-wrap: break-word; }
+.rst-content table.dd-datasets td:first-child { font-weight: 600; }
+
+/* campaign notes: smaller section headings, bold topic */
+.rst-content table.dd-notes td:first-child { font-weight: 600; }
+.rst-content section:has(> .wy-table-responsive > table.dd-notes) > h2 { font-size: 125%; }
+
+/* campaign pages: modest sub-headings and a small status tag */
+.rst-content p.rubric { font-size: 115%; border-bottom: 1px solid #d0d7de; padding-bottom: 3px; margin-top: 1.6em; }
+.dd-tag { font-size: 11px; color: #6b7680; border: 1px solid #d0d7de; border-radius: 8px; padding: 0 7px; margin-left: 4px; }
+
+/* schema diagram: example rows shown when hovering a table title */
+.dd-pop { position: fixed; z-index: 1000; max-width: 560px; max-height: 70vh; overflow: auto; background: #fff;
+  border: 1px solid #d0d7de; border-left: 4px solid #2980b9; border-radius: 4px; padding: 8px 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.15); font-size: 12px; pointer-events: none; }
+.dd-pop-title { font-family: monospace; font-weight: 700; color: #2c3e50; margin-bottom: 4px; }
+.dd-pop table { border-collapse: collapse; }
+.dd-pop th { background: #eaf2f8; text-align: left; padding: 2px 8px; }
+.dd-pop td { border-top: 1px solid #e6eaee; padding: 2px 8px; vertical-align: top; }
+.dd-pop td:first-child { font-family: monospace; color: #3b4650; background: #f4f6f8; }
+.dd-pop i { color: #9aa4ad; }
+.dd-pop-note { color: #6b7680; font-style: italic; margin-top: 6px; }
+
+/* horizontal popup layout: wide tables scroll sideways */
+.dd-pop:has(table.dd-pop-rows) { max-width: 92vw; }
+.dd-pop table.dd-pop-rows th, .dd-pop table.dd-pop-rows td { white-space: nowrap; font-family: inherit; background: none; }
+.dd-pop table.dd-pop-rows th { font-family: monospace; background: #eaf2f8; }
+.dd-pop:has(table.dd-pop-rows) { font-size: 11px; }
+.dd-pop table.dd-pop-rows th { white-space: normal !important; overflow-wrap: anywhere; min-width: 44px; vertical-align: bottom; }
+.dd-pop table.dd-pop-rows th, .dd-pop table.dd-pop-rows td { padding: 2px 5px; }
+
+/* table facts: one line of plain small text above each column table */
+.dd-tableinfo { font-size: 0.85em; color: #5f6b75; margin-bottom: 8px; }

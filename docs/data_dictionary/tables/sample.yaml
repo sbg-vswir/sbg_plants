@@ -1,0 +1,111 @@
+name: sample
+title: Sample
+section: traits
+description: One cover type recorded during a plot visit, such as a plant species, a bulk clip-strip
+  sample or bare soil, with its taxon, phenology, condition and fractional cover.
+grain: One row per sample (per plot and collection date).
+bundle_file: traits.csv
+review: draft
+fields:
+- name: collection_date
+  type: date
+  title: Collection date
+  description: Date the field data were collected (YYYY-MM-DD).
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: plot_id
+  type: integer
+  title: Plot ID
+  description: 'Database-generated plot identifier.'
+  constraints:
+    required: true
+  provided_by: system
+  bundle_column: plot_name + campaign_name
+  review: draft
+- name: sample_name
+  type: string
+  title: Sample name
+  description: Provider's identifier for the sample. Unique within a plot and collection date.
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: taxa
+  type: string
+  title: Taxa
+  description: Taxon of the sampled plant (species name, or genus plus 'spp'). Not all sample types have
+    a meaningful taxon; see veg_or_cover_type.
+  enum: TAXA
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: veg_or_cover_type
+  type: string
+  title: Veg or cover type
+  description: Growth form or cover class of the sample.
+  enum: VEG_or_cover_type
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: phenophase
+  type: string
+  title: Phenophase
+  description: Leaf phenological stage of the sampled plant at collection.
+  enum: PHENOPHASE
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: sample_fc_class
+  type: string
+  title: Sample fractional cover class
+  description: Broad surface cover class of the sample, such as green vegetation, dry vegetation or soil.
+  enum: FRACTIONAL_class
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: sample_fc_percent
+  type: integer
+  title: Sample fractional cover percent
+  description: Percent of the plot covered by this sample's cover class, as a whole number from 0 to 100.
+  constraints:
+    required: true
+  units: percent
+  provided_by: provider
+  review: draft
+- name: plant_status
+  type: string
+  title: Plant status
+  description: Condition or reproductive status of the plant at collection.
+  enum: PLANT_status
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: canopy_position
+  type: string
+  title: Canopy position
+  description: Light environment of the sampled foliage.
+  enum: CANOPY_position
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+primaryKey:
+- plot_id
+- collection_date
+- sample_name
+foreignKeys:
+- fields:
+  - plot_id
+  - collection_date
+  reference:
+    resource: insitu_plot_event
+    fields:
+    - plot_id
+    - collection_date

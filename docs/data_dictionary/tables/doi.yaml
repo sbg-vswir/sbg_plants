@@ -1,0 +1,119 @@
+name: doi
+title: DOI
+section: campaign
+description: 'A DOI to cite for a campaign. role says what it points to: a dataset, a protocol, or a paper
+  describing the campaign. The optional columns sensor_name, plot_method, trait_method, trait and site_ids
+  narrow it to part of the campaign, such as one sensor or one trait. Left blank, it applies to the whole
+  campaign.'
+grain: One row per DOI and what it points to.
+bundle_file: doi.csv
+review: draft
+fields:
+- name: doi_id
+  type: integer
+  title: DOI ID
+  description: Database-generated row identifier.
+  constraints:
+    required: true
+  provided_by: system
+  review: draft
+- name: campaign_name
+  type: string
+  title: Campaign name
+  description: Campaign the DOI is cited for.
+  enum: CAMPAIGN_name
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: doi
+  type: string
+  title: DOI
+  description: 'The bare DOI, without a https://doi.org/ or doi: prefix.'
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: citation_text
+  type: string
+  title: Citation text
+  description: Full citation, only for a DOI that cannot be looked up online.
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: role
+  type: string
+  title: Role
+  description: 'What the DOI points to: a dataset (such as radiance or trait data), a protocol, or a paper
+    describing the campaign. It decides which of the optional columns below can be filled.'
+  enum: DOI_role
+  constraints:
+    required: true
+  provided_by: provider
+  review: draft
+- name: sensor_name
+  type: string
+  title: Sensor name
+  description: Only data from this sensor. Used with roles radiance_dataset and pixel_shade_mask.
+  enum: Sensor_name
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: plot_method
+  type: string
+  title: Plot method
+  description: Only plots of this method. Used with role plot_method.
+  enum: PLOT_method
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: trait_method
+  type: string
+  title: Trait method
+  description: Only traits measured this way. Required for role trait_method, optional for trait_data.
+  enum: Trait_method
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: trait
+  type: string
+  title: Trait
+  description: Only this trait. Required for roles trait_method and trait_data.
+  enum: Trait
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+- name: site_ids
+  type: array
+  title: Site ids
+  description: Only these sites. Used with roles plot_information and plot_shapes. In doi.csv, a list
+    of site_id values separated by semicolons.
+  arrayItem:
+    type: string
+  constraints:
+    required: false
+  provided_by: provider
+  review: draft
+primaryKey:
+- doi_id
+foreignKeys:
+- fields:
+  - campaign_name
+  reference:
+    resource: campaign
+    fields:
+    - campaign_name
+uniqueKeys:
+- - campaign_name
+  - doi
+  - role
+  - sensor_name
+  - plot_method
+  - trait_method
+  - trait
+  - site_ids

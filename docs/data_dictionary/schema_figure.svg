@@ -1,0 +1,435 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 1190" width="1480" height="1190" font-family="Arial, Helvetica, sans-serif">
+<rect width="1480" height="1190" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#333"/></marker></defs>
+<rect x="378" y="60" width="326.0" height="162.0" fill="#FFDDBB"/>
+<text x="541.0" y="93" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">CAMPAIGN</text>
+<rect x="378" y="246" width="326.0" height="258.0" fill="#F3F0E4"/>
+<text x="541.0" y="279" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">DOI</text>
+<rect x="18" y="190" width="326.0" height="178.0" fill="#E4EFE1"/>
+<text x="181.0" y="223" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">PLOT CHARACTERISTICS</text>
+<rect x="18" y="416" width="326.0" height="586.0" fill="#E4EFE1"/>
+<text x="181.0" y="449" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">FIELD OBSERVATIONS</text>
+<rect x="378" y="534" width="326.0" height="304.0" fill="#E8EEF8"/>
+<text x="541.0" y="567" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">GEOSPATIAL LINK</text>
+<rect x="738" y="190" width="326.0" height="194.0" fill="#EBEBEB"/>
+<text x="901.0" y="223" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">SENSOR CHARACTERISTICS</text>
+<rect x="738" y="416" width="326.0" height="646.0" fill="#EBEBEB"/>
+<text x="901.0" y="449" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">IMAGE OBSERVATIONS</text>
+<rect x="1098" y="416" width="326.0" height="130.0" fill="#EBEBEB"/>
+<text x="1261.0" y="449" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">EXTRACTED SPECTRA</text>
+<rect x="1098" y="596" width="326.0" height="262.0" fill="#EBD5E3"/>
+<text x="1261.0" y="629" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">PLANTS GENERATED OUTPUTS</text>
+<path d="M312.0,280.0 H361.0 V134.0 H410" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="402" y1="129.0" x2="402" y2="139.0" stroke="#333" stroke-width="1.2"/>
+<line x1="323.0" y1="280.0" x2="312.0" y2="274.5" stroke="#333" stroke-width="1.2"/>
+<line x1="323.0" y1="280.0" x2="312.0" y2="280.0" stroke="#333" stroke-width="1.2"/>
+<line x1="323.0" y1="280.0" x2="312.0" y2="285.5" stroke="#333" stroke-width="1.2"/>
+<path d="M770,264.0 H721.0 V134.0 H672.0" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="680.0" y1="129.0" x2="680.0" y2="139.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="264.0" x2="770" y2="258.5" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="264.0" x2="770" y2="264.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="264.0" x2="770" y2="269.5" stroke="#333" stroke-width="1.2"/>
+<path d="M50,490.0 H44 V264.0 H50" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="42" y1="259.0" x2="42" y2="269.0" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="490.0" x2="50" y2="484.5" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="490.0" x2="50" y2="490.0" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="490.0" x2="50" y2="495.5" stroke="#333" stroke-width="1.2"/>
+<path d="M50,606.0 H40 V490.0 H50" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="42" y1="485.0" x2="42" y2="495.0" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="606.0" x2="50" y2="600.5" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="606.0" x2="50" y2="606.0" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="606.0" x2="50" y2="611.5" stroke="#333" stroke-width="1.2"/>
+<path d="M50,818.0 H36 V606.0 H50" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="42" y1="601.0" x2="42" y2="611.0" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="818.0" x2="50" y2="812.5" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="818.0" x2="50" y2="818.0" stroke="#333" stroke-width="1.2"/>
+<line x1="39" y1="818.0" x2="50" y2="823.5" stroke="#333" stroke-width="1.2"/>
+<path d="M410,608.0 H346.0 V264.0 H312.0" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="320.0" y1="259.0" x2="320.0" y2="269.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="608.0" x2="410" y2="602.5" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="608.0" x2="410" y2="608.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="608.0" x2="410" y2="613.5" stroke="#333" stroke-width="1.2"/>
+<path d="M410,640.0 H404 V782.0 H410" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="402" y1="777.0" x2="402" y2="787.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="640.0" x2="410" y2="634.5" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="640.0" x2="410" y2="640.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="640.0" x2="410" y2="645.5" stroke="#333" stroke-width="1.2"/>
+<path d="M672.0,624.0 H721.0 V490.0 H770" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="762" y1="485.0" x2="762" y2="495.0" stroke="#333" stroke-width="1.2"/>
+<line x1="683.0" y1="624.0" x2="672.0" y2="618.5" stroke="#333" stroke-width="1.2"/>
+<line x1="683.0" y1="624.0" x2="672.0" y2="624.0" stroke="#333" stroke-width="1.2"/>
+<line x1="683.0" y1="624.0" x2="672.0" y2="629.5" stroke="#333" stroke-width="1.2"/>
+<path d="M770,506.0 H764 V264.0 H770" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="762" y1="259.0" x2="762" y2="269.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="506.0" x2="770" y2="500.5" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="506.0" x2="770" y2="506.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="506.0" x2="770" y2="511.5" stroke="#333" stroke-width="1.2"/>
+<path d="M770,750.0 H721.0 V608.0 H672.0" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="680.0" y1="603.0" x2="680.0" y2="613.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="750.0" x2="770" y2="744.5" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="750.0" x2="770" y2="750.0" stroke="#333" stroke-width="1.2"/>
+<line x1="759" y1="750.0" x2="770" y2="755.5" stroke="#333" stroke-width="1.2"/>
+<path d="M1130,490.0 H1081.0 V734.0 H1032.0" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="1040.0" y1="729.0" x2="1040.0" y2="739.0" stroke="#333" stroke-width="1.2"/>
+<line x1="1122" y1="485.0" x2="1122" y2="495.0" stroke="#333" stroke-width="1.2"/>
+<path d="M1130,670.0 H1086.0 V734.0 H1032.0" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="1040.0" y1="729.0" x2="1040.0" y2="739.0" stroke="#333" stroke-width="1.2"/>
+<line x1="1122" y1="665.0" x2="1122" y2="675.0" stroke="#333" stroke-width="1.2"/>
+<path d="M1130,754.0 H1091.0 V734.0 H1032.0" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="11 3 2 3"/>
+<line x1="1040.0" y1="729.0" x2="1040.0" y2="739.0" stroke="#333" stroke-width="1.2"/>
+<line x1="1122" y1="749.0" x2="1122" y2="759.0" stroke="#333" stroke-width="1.2"/>
+<path d="M410,336.0 H404 V134.0 H410" fill="none" stroke="#333" stroke-width="1"/>
+<line x1="402" y1="129.0" x2="402" y2="139.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="336.0" x2="410" y2="330.5" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="336.0" x2="410" y2="336.0" stroke="#333" stroke-width="1.2"/>
+<line x1="399" y1="336.0" x2="410" y2="341.5" stroke="#333" stroke-width="1.2"/>
+<path d="M672.0,400.0 H736.0 V522.0 H770" fill="none" stroke="#9A8843" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<circle cx="770" cy="522.0" r="3.2" fill="#fff" stroke="#9A8843" stroke-width="1.2"/>
+<path d="M410,416.0 H341.0 V328.0 H312.0" fill="none" stroke="#9A8843" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<circle cx="312.0" cy="328.0" r="3.2" fill="#fff" stroke="#9A8843" stroke-width="1.2"/>
+<path d="M410,448.0 H331.0 V866.0 H312.0" fill="none" stroke="#9A8843" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<circle cx="312.0" cy="866.0" r="3.2" fill="#fff" stroke="#9A8843" stroke-width="1.2"/>
+<path d="M410,432.0 H336.0 V898.0 H312.0" fill="none" stroke="#9A8843" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<circle cx="312.0" cy="898.0" r="3.2" fill="#fff" stroke="#9A8843" stroke-width="1.2"/>
+<path d="M410,464.0 H326.0 V296.0 H312.0" fill="none" stroke="#9A8843" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<circle cx="312.0" cy="296.0" r="3.2" fill="#fff" stroke="#9A8843" stroke-width="1.2"/>
+<rect x="410" y="104" width="262.0" height="86.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="410" y="104" width="262.0" height="22.0" fill="#F5A75E" stroke="#555" stroke-width="0.8"/>
+<text x="418" y="119" font-size="11.5" font-weight="bold" fill="#111">campaign</text>
+<text x="415" y="137.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="444" y="137.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">campaign_name</text>
+<text x="666.0" y="137.5" font-size="8" text-anchor="end" fill="#666">CAMPAIGN_name</text>
+<rect x="410.4" y="142.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="153.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">primary_funding_source</text>
+<text x="666.0" y="153.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<text x="444" y="169.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">data_repository</text>
+<text x="666.0" y="169.5" font-size="8" text-anchor="end" fill="#666">Repository</text>
+<rect x="410.4" y="174.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="185.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">taxa_system</text>
+<text x="666.0" y="185.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="410" y="290" width="262.0" height="182.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="410" y="290" width="262.0" height="22.0" fill="#D8CFA6" stroke="#555" stroke-width="0.8"/>
+<text x="418" y="305" font-size="11.5" font-weight="bold" fill="#111">doi</text>
+<text x="415" y="323.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="444" y="323.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">doi_id</text>
+<text x="666.0" y="323.5" font-size="8" text-anchor="end" fill="#666">serial</text>
+<rect x="410.4" y="328.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="415" y="339.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="444" y="339.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">campaign_name</text>
+<text x="666.0" y="339.5" font-size="8" text-anchor="end" fill="#666">CAMPAIGN_name</text>
+<text x="444" y="355.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">doi</text>
+<text x="666.0" y="355.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="410.4" y="360.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="371.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">citation_text</text>
+<text x="666.0" y="371.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<text x="444" y="387.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">role</text>
+<text x="666.0" y="387.5" font-size="8" text-anchor="end" fill="#666">DOI_role</text>
+<rect x="410.4" y="392.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="403.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">sensor_name</text>
+<text x="666.0" y="403.5" font-size="8" text-anchor="end" fill="#666">Sensor_name</text>
+<text x="444" y="419.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">plot_method</text>
+<text x="666.0" y="419.5" font-size="8" text-anchor="end" fill="#666">PLOT_method</text>
+<rect x="410.4" y="424.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="435.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">trait_method</text>
+<text x="666.0" y="435.5" font-size="8" text-anchor="end" fill="#666">Trait_method</text>
+<text x="444" y="451.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">trait</text>
+<text x="666.0" y="451.5" font-size="8" text-anchor="end" fill="#666">Trait</text>
+<rect x="410.4" y="456.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="467.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">site_ids</text>
+<text x="666.0" y="467.5" font-size="8" text-anchor="end" fill="#666">varchar[]</text>
+<rect x="50" y="234" width="262.0" height="102.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="50" y="234" width="262.0" height="22.0" fill="#93C68C" stroke="#555" stroke-width="0.8"/>
+<text x="58" y="249" font-size="11.5" font-weight="bold" fill="#111">plot</text>
+<text x="55" y="267.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="84" y="267.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">plot_id</text>
+<text x="306.0" y="267.5" font-size="8" text-anchor="end" fill="#666">serial</text>
+<rect x="50.4" y="272.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="55" y="283.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="84" y="283.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">campaign_name</text>
+<text x="306.0" y="283.5" font-size="8" text-anchor="end" fill="#666">CAMPAIGN_name</text>
+<text x="84" y="299.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">site_id</text>
+<text x="306.0" y="299.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="50.4" y="304.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="315.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">plot_name</text>
+<text x="306.0" y="315.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<text x="84" y="331.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">plot_method</text>
+<text x="306.0" y="331.5" font-size="8" text-anchor="end" fill="#666">PLOT_method</text>
+<rect x="50" y="460" width="262.0" height="102.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="50" y="460" width="262.0" height="22.0" fill="#93C68C" stroke="#555" stroke-width="0.8"/>
+<text x="58" y="475" font-size="11.5" font-weight="bold" fill="#111">insitu_plot_event</text>
+<text x="55" y="493.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="84" y="493.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">plot_id</text>
+<text x="306.0" y="493.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="50.4" y="498.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="55" y="509.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="84" y="509.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">collection_date</text>
+<text x="306.0" y="509.5" font-size="8" text-anchor="end" fill="#666">date</text>
+<text x="84" y="525.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">plot_veg_type</text>
+<text x="306.0" y="525.5" font-size="8" text-anchor="end" fill="#666">VEGETATION_type</text>
+<rect x="50.4" y="530.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="541.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">subplot_cover_method</text>
+<text x="306.0" y="541.5" font-size="8" text-anchor="end" fill="#666">SUBPLOT_cover_method</text>
+<text x="84" y="557.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">floristic_survey</text>
+<text x="306.0" y="557.5" font-size="8" text-anchor="end" fill="#666">boolean</text>
+<rect x="50" y="576.0" width="262.0" height="182.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="50" y="576.0" width="262.0" height="22.0" fill="#93C68C" stroke="#555" stroke-width="0.8"/>
+<text x="58" y="591.0" font-size="11.5" font-weight="bold" fill="#111">sample</text>
+<text x="55" y="609.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="84" y="609.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">plot_id</text>
+<text x="306.0" y="609.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="50.4" y="614.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="55" y="625.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="84" y="625.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">collection_date</text>
+<text x="306.0" y="625.5" font-size="8" text-anchor="end" fill="#666">date</text>
+<text x="55" y="641.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="84" y="641.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">sample_name</text>
+<text x="306.0" y="641.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="50.4" y="646.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="657.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">taxa</text>
+<text x="306.0" y="657.5" font-size="8" text-anchor="end" fill="#666">TAXA</text>
+<text x="84" y="673.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">veg_or_cover_type</text>
+<text x="306.0" y="673.5" font-size="8" text-anchor="end" fill="#666">VEG_or_cover_type</text>
+<rect x="50.4" y="678.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="689.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">phenophase</text>
+<text x="306.0" y="689.5" font-size="8" text-anchor="end" fill="#666">PHENOPHASE</text>
+<text x="84" y="705.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">sample_fc_class</text>
+<text x="306.0" y="705.5" font-size="8" text-anchor="end" fill="#666">FRACTIONAL_class</text>
+<rect x="50.4" y="710.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="721.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">sample_fc_percent</text>
+<text x="306.0" y="721.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<text x="84" y="737.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">plant_status</text>
+<text x="306.0" y="737.5" font-size="8" text-anchor="end" fill="#666">PLANT_status</text>
+<rect x="50.4" y="742.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="753.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">canopy_position</text>
+<text x="306.0" y="753.5" font-size="8" text-anchor="end" fill="#666">CANOPY_position</text>
+<rect x="50" y="772.0" width="262.0" height="198.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="50" y="772.0" width="262.0" height="22.0" fill="#93C68C" stroke="#555" stroke-width="0.8"/>
+<text x="58" y="787.0" font-size="11.5" font-weight="bold" fill="#111">leaf_traits</text>
+<text x="55" y="805.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="84" y="805.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">trait_id</text>
+<text x="306.0" y="805.5" font-size="8" text-anchor="end" fill="#666">serial</text>
+<rect x="50.4" y="810.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="55" y="821.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="84" y="821.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">plot_id</text>
+<text x="306.0" y="821.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<text x="55" y="837.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="84" y="837.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">collection_date</text>
+<text x="306.0" y="837.5" font-size="8" text-anchor="end" fill="#666">date</text>
+<rect x="50.4" y="842.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="55" y="853.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="84" y="853.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">sample_name</text>
+<text x="306.0" y="853.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<text x="84" y="869.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">trait</text>
+<text x="306.0" y="869.5" font-size="8" text-anchor="end" fill="#666">Trait</text>
+<rect x="50.4" y="874.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="885.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">value</text>
+<text x="306.0" y="885.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="84" y="901.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">method</text>
+<text x="306.0" y="901.5" font-size="8" text-anchor="end" fill="#666">Trait_method</text>
+<rect x="50.4" y="906.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="917.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">handling</text>
+<text x="306.0" y="917.5" font-size="8" text-anchor="end" fill="#666">Sample_handling</text>
+<text x="84" y="933.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">units</text>
+<text x="306.0" y="933.5" font-size="8" text-anchor="end" fill="#666">Trait_units</text>
+<rect x="50.4" y="938.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="84" y="949.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">error</text>
+<text x="306.0" y="949.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="84" y="965.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">error_type</text>
+<text x="306.0" y="965.5" font-size="8" text-anchor="end" fill="#666">Error_type</text>
+<rect x="410" y="752.0" width="262.0" height="54.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="410" y="752.0" width="262.0" height="22.0" fill="#8FB0D0" stroke="#555" stroke-width="0.8"/>
+<text x="418" y="767.0" font-size="11.5" font-weight="bold" fill="#111">plot_shape</text>
+<text x="415" y="785.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="444" y="785.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">plot_shape_id</text>
+<text x="666.0" y="785.5" font-size="8" text-anchor="end" fill="#666">serial</text>
+<rect x="410.4" y="790.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="801.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">geom</text>
+<text x="666.0" y="801.5" font-size="8" text-anchor="end" fill="#666">geometry(4326)</text>
+<rect x="410" y="578" width="262.0" height="134.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="410" y="578" width="262.0" height="22.0" fill="#8FB0D0" stroke="#555" stroke-width="0.8"/>
+<text x="418" y="593" font-size="11.5" font-weight="bold" fill="#111">plot_raster_intersect</text>
+<text x="415" y="611.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="444" y="611.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">plot_id</text>
+<text x="666.0" y="611.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="410.4" y="616.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="415" y="627.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="444" y="627.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">granule_id</text>
+<text x="666.0" y="627.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<text x="415" y="643.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="444" y="643.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">plot_shape_id</text>
+<text x="666.0" y="643.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="410.4" y="648.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="659.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">extraction_method</text>
+<text x="666.0" y="659.5" font-size="8" text-anchor="end" fill="#666">EXTRACTION_method</text>
+<text x="444" y="675.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">delineation_method</text>
+<text x="666.0" y="675.5" font-size="8" text-anchor="end" fill="#666">DELINEATION_method</text>
+<rect x="410.4" y="680.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="444" y="691.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">shape_aligned_to_granule</text>
+<text x="666.0" y="691.5" font-size="8" text-anchor="end" fill="#666">boolean</text>
+<text x="444" y="707.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">polygon_confidence</text>
+<text x="666.0" y="707.5" font-size="8" text-anchor="end" fill="#666">POLYGON_confidence</text>
+<rect x="770" y="234" width="262.0" height="118.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="770" y="234" width="262.0" height="22.0" fill="#B4B4B4" stroke="#555" stroke-width="0.8"/>
+<text x="778" y="249" font-size="11.5" font-weight="bold" fill="#111">sensor_campaign</text>
+<text x="775" y="267.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="804" y="267.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">campaign_name</text>
+<text x="1026.0" y="267.5" font-size="8" text-anchor="end" fill="#666">CAMPAIGN_name</text>
+<rect x="770.4" y="272.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="775" y="283.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="804" y="283.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">sensor_name</text>
+<text x="1026.0" y="283.5" font-size="8" text-anchor="end" fill="#666">Sensor_name</text>
+<text x="775" y="299.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="804" y="299.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">sensor_date</text>
+<text x="1026.0" y="299.5" font-size="8" text-anchor="end" fill="#666">date</text>
+<rect x="770.4" y="304.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="315.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">elevation_source</text>
+<text x="1026.0" y="315.5" font-size="8" text-anchor="end" fill="#666">ELEVATION_source</text>
+<text x="804" y="331.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">wavelength_center</text>
+<text x="1026.0" y="331.5" font-size="8" text-anchor="end" fill="#666">real[]</text>
+<rect x="770.4" y="336.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="347.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">fwhm</text>
+<text x="1026.0" y="347.5" font-size="8" text-anchor="end" fill="#666">real[]</text>
+<rect x="770" y="460" width="262.0" height="230.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="770" y="460" width="262.0" height="22.0" fill="#B4B4B4" stroke="#555" stroke-width="0.8"/>
+<text x="778" y="475" font-size="11.5" font-weight="bold" fill="#111">granule</text>
+<text x="775" y="493.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="804" y="493.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">granule_id</text>
+<text x="1026.0" y="493.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="770.4" y="498.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="775" y="509.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="804" y="509.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">campaign_name</text>
+<text x="1026.0" y="509.5" font-size="8" text-anchor="end" fill="#666">CAMPAIGN_name</text>
+<text x="775" y="525.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="804" y="525.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">sensor_name</text>
+<text x="1026.0" y="525.5" font-size="8" text-anchor="end" fill="#666">Sensor_name</text>
+<rect x="770.4" y="530.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="775" y="541.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="804" y="541.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">sensor_date</text>
+<text x="1026.0" y="541.5" font-size="8" text-anchor="end" fill="#666">date</text>
+<text x="804" y="557.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">acquisition_start_time</text>
+<text x="1026.0" y="557.5" font-size="8" text-anchor="end" fill="#666">time</text>
+<rect x="770.4" y="562.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="573.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">acquisition_date</text>
+<text x="1026.0" y="573.5" font-size="8" text-anchor="end" fill="#666">date</text>
+<text x="804" y="589.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">granule_rad_url</text>
+<text x="1026.0" y="589.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="770.4" y="594.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="605.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">granule_refl_url</text>
+<text x="1026.0" y="605.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<text x="804" y="621.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">flightline_id</text>
+<text x="1026.0" y="621.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="770.4" y="626.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="637.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">cloudy_conditions</text>
+<text x="1026.0" y="637.5" font-size="8" text-anchor="end" fill="#666">CLOUD_conditions</text>
+<text x="804" y="653.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">cloud_type</text>
+<text x="1026.0" y="653.5" font-size="8" text-anchor="end" fill="#666">CLOUD_type</text>
+<rect x="770.4" y="658.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="669.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">gsd</text>
+<text x="1026.0" y="669.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="804" y="685.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">raster_epsg</text>
+<text x="1026.0" y="685.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="770" y="704.0" width="262.0" height="326.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="770" y="704.0" width="262.0" height="22.0" fill="#B4B4B4" stroke="#555" stroke-width="0.8"/>
+<text x="778" y="719.0" font-size="11.5" font-weight="bold" fill="#111">pixel</text>
+<text x="775" y="737.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK</text>
+<text x="804" y="737.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">pixel_id</text>
+<text x="1026.0" y="737.5" font-size="8" text-anchor="end" fill="#666">serial</text>
+<rect x="770.4" y="742.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="775" y="753.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="804" y="753.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">plot_id</text>
+<text x="1026.0" y="753.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<text x="775" y="769.5" font-size="7.5" font-weight="bold" fill="#555">FK</text>
+<text x="804" y="769.5" font-size="10" font-weight="normal" font-style="italic" fill="#111">granule_id</text>
+<text x="1026.0" y="769.5" font-size="8" text-anchor="end" fill="#666">varchar</text>
+<rect x="770.4" y="774.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="785.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">glt_row</text>
+<text x="1026.0" y="785.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<text x="804" y="801.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">glt_column</text>
+<text x="1026.0" y="801.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="770.4" y="806.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="817.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">shade_mask</text>
+<text x="1026.0" y="817.5" font-size="8" text-anchor="end" fill="#666">boolean</text>
+<text x="804" y="833.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">path_length</text>
+<text x="1026.0" y="833.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="770.4" y="838.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="849.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">to_sensor_azimuth</text>
+<text x="1026.0" y="849.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="804" y="865.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">to_sensor_zenith</text>
+<text x="1026.0" y="865.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="770.4" y="870.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="881.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">to_sun_azimuth</text>
+<text x="1026.0" y="881.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="804" y="897.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">to_sun_zenith</text>
+<text x="1026.0" y="897.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="770.4" y="902.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="913.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">solar_phase</text>
+<text x="1026.0" y="913.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="804" y="929.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">slope</text>
+<text x="1026.0" y="929.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="770.4" y="934.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="945.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">aspect</text>
+<text x="1026.0" y="945.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="804" y="961.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">utc_time</text>
+<text x="1026.0" y="961.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="770.4" y="966.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="977.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">cosine_i</text>
+<text x="1026.0" y="977.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="804" y="993.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">lon</text>
+<text x="1026.0" y="993.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="770.4" y="998.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="804" y="1009.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">lat</text>
+<text x="1026.0" y="1009.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="804" y="1025.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">elevation</text>
+<text x="1026.0" y="1025.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="1130" y="460" width="262.0" height="54.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="1130" y="460" width="262.0" height="22.0" fill="#B4B4B4" stroke="#555" stroke-width="0.8"/>
+<text x="1138" y="475" font-size="11.5" font-weight="bold" fill="#111">extracted_spectra</text>
+<text x="1135" y="493.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="1164" y="493.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">pixel_id</text>
+<text x="1386.0" y="493.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="1130.4" y="498.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="1164" y="509.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">radiance</text>
+<text x="1386.0" y="509.5" font-size="8" text-anchor="end" fill="#666">real[]</text>
+<rect x="1130" y="640" width="262.0" height="70.0" fill="#fff" stroke="#555" stroke-width="0.8"/>
+<rect x="1130" y="640" width="262.0" height="22.0" fill="#D9A9C5" stroke="#555" stroke-width="0.8"/>
+<text x="1138" y="655" font-size="11.5" font-weight="bold" fill="#111">output_pixel_rfl</text>
+<text x="1135" y="673.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="1164" y="673.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">pixel_id</text>
+<text x="1386.0" y="673.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="1130.4" y="678.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="1164" y="689.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">reflectance</text>
+<text x="1386.0" y="689.5" font-size="8" text-anchor="end" fill="#666">real[]</text>
+<text x="1164" y="705.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">uncertainty_ref</text>
+<text x="1386.0" y="705.5" font-size="8" text-anchor="end" fill="#666">real[]</text>
+<rect x="1130" y="724.0" width="262.0" height="102.0" fill="#fff" stroke="#555" stroke-width="1.1" stroke-dasharray="11 3 2 3"/>
+<rect x="1130" y="724.0" width="262.0" height="22.0" fill="#CBB5C4" stroke="#555" stroke-width="1.1" stroke-dasharray="11 3 2 3"/>
+<text x="1138" y="739.0" font-size="11.5" font-weight="bold" fill="#111">output_pixel_data_products</text>
+<text x="1135" y="757.5" font-size="7.5" font-weight="bold" fill="#B8860B">PK, FK</text>
+<text x="1164" y="757.5" font-size="10" font-weight="bold" font-style="normal" fill="#111">pixel_id</text>
+<text x="1386.0" y="757.5" font-size="8" text-anchor="end" fill="#666">integer</text>
+<rect x="1130.4" y="762.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="1164" y="773.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">fc_class</text>
+<text x="1386.0" y="773.5" font-size="8" text-anchor="end" fill="#666">FRACTIONAL_class</text>
+<text x="1164" y="789.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">fc_percentage</text>
+<text x="1386.0" y="789.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<rect x="1130.4" y="794.0" width="261.2" height="16.0" fill="#F5F5F5"/>
+<text x="1164" y="805.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">canopy_water_content</text>
+<text x="1386.0" y="805.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<text x="1164" y="821.5" font-size="10" font-weight="normal" font-style="normal" fill="#111">uncertainty_cwc</text>
+<text x="1386.0" y="821.5" font-size="8" text-anchor="end" fill="#666">real</text>
+<line x1="50" x2="1430" y1="1104" y2="1104" stroke="#ccc"/>
+<text x="50" y="1125" font-size="13" font-weight="bold" fill="#B8860B">PK</text><text x="78" y="1125" font-size="13" fill="#111">primary key</text>
+<text x="250" y="1125" font-size="13" font-weight="bold" fill="#555">FK</text><text x="276" y="1125" font-size="13" font-style="italic" fill="#111">foreign key</text>
+<line x1="478" y1="1116" x2="478" y2="1126" stroke="#333" stroke-width="1.2"/>
+<text x="490" y="1125" font-size="13" fill="#111">one (parent)</text>
+<line x1="681" y1="1121" x2="670" y2="1115.5" stroke="#333" stroke-width="1.2"/>
+<line x1="681" y1="1121" x2="670" y2="1121" stroke="#333" stroke-width="1.2"/>
+<line x1="681" y1="1121" x2="670" y2="1126.5" stroke="#333" stroke-width="1.2"/>
+<text x="692" y="1125" font-size="13" fill="#111">many (child)</text>
+<line x1="860" y1="1121" x2="912" y2="1121" stroke="#333" stroke-width="1"/>
+<line x1="868" y1="1116" x2="868" y2="1126" stroke="#333" stroke-width="1.2"/>
+<line x1="904" y1="1116" x2="904" y2="1126" stroke="#333" stroke-width="1.2"/>
+<text x="926" y="1125" font-size="13" fill="#111">one-to-one</text>
+<path d="M50,1153 H90" stroke="#9A8843" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-linecap="round" fill="none"/><circle cx="92" cy="1153" r="3.2" fill="#fff" stroke="#9A8843" stroke-width="1.2"/><text x="108" y="1157" font-size="13" fill="#111">Scope match: a DOI is cited for data whose value matches the linked column (no foreign key)</text>
+<rect x="1020" y="1146" width="30" height="14" fill="#fff" stroke="#555" stroke-width="1.1" stroke-dasharray="11 3 2 3"/><text x="1064" y="1157" font-size="13" fill="#111">not in this release</text>
+</svg>
