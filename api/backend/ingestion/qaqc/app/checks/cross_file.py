@@ -70,8 +70,8 @@ def _check_plots_with_no_traits(gdf_plots: gpd.GeoDataFrame, df_traits: pd.DataF
 
     warnings = []
     for campaign_name, plot_name in zip(gdf_plots["campaign_name"], gdf_plots["plot_name"]):
-        if campaign_name is None or plot_name is None:
-            continue
+        if _is_blank(campaign_name) or _is_blank(plot_name):
+            continue  # reported by the plots check
         if (campaign_name, plot_name) not in trait_pairs:
             warnings.append(_w(
                 f"plot '{plot_name}' (campaign '{campaign_name}') "
@@ -139,7 +139,7 @@ def _check_sample_trait_count_distribution(df_traits: pd.DataFrame) -> list[dict
         .reset_index(name="trait_count")
     )
 
-    if counts.empty:
+    if counts.empty:  # pragma: no cover — df_traits is non-empty here
         return []
 
     mode_val = int(counts["trait_count"].mode()[0])

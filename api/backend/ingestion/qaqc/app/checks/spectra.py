@@ -41,7 +41,7 @@ from app.checks.universal import (
     load_config, run_mechanical_checks,
     check_required_columns, check_no_missing_values,
     check_castable, check_extra_columns, normalize,
-    _resolve_types,
+    _resolve_types, is_band_col,
 )
 
 CONFIG = load_config("spectra")
@@ -54,6 +54,8 @@ def check(context: CheckContext) -> CheckResult:
     band_cols = _identify_band_cols(df)
 
     errors, warnings = _run_mechanical_checks_excluding_band_cols(df, band_cols, context.enums)
+    if any("missing required columns" in e["message"] for e in errors):
+        return CheckResult("spectra", len(df), errors, warnings)
     errors += _check_band_contiguity(band_cols)
     row_errors, row_warnings = _check_per_row(df, band_cols, context)
     errors   += row_errors
@@ -69,15 +71,7 @@ def _identify_band_cols(df: pd.DataFrame) -> list[int]:
     Return sorted list of integer band column indices.
     Band columns are named with non-negative integers: "0", "1", "2", …
     """
-    cols = []
-    for col in df.columns:
-        try:
-            val = int(col)
-            if val >= 0:
-                cols.append(val)
-        except (ValueError, TypeError):
-            pass
-    return sorted(cols)
+    return sorted(int(c) for c in df.columns if is_band_col(c))
 
 
 def _run_mechanical_checks_excluding_band_cols(
@@ -201,10 +195,8 @@ def _check_per_row(
         "pixel(s) have lon/lat outside WGS84 bounds (-180..180, -90..90)",
     )
     warnings += _summarise_outside_polygon(outside_polygon)
-    warnings += _summarise_outside_polygon(
-        centroid_only_misses,
-        label="center outside plot shape but footprint overlaps (edge pixels)",
-    )
+    # centroid_only_misses (centre outside, footprint still overlaps) are not
+    # reported: a pixel that overlaps its plot at all is fine (decided 2026-12-17).
 
     return errors, warnings
 
@@ -395,7 +387,7 @@ def _summarise_outside_polygon(
     ]
 
     for row_num, dist_m in outside_polygon:
-        for threshold, _, bucket in buckets:
+        for threshold, _, bucket in buckets:  # pragma: no branch — the last bucket takes everything
             if threshold is None or dist_m < threshold:
                 bucket.append(row_num)
                 break

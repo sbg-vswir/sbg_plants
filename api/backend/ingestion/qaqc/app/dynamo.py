@@ -50,7 +50,7 @@ def update_status(batch_id: str, status: str, qaqc_report: dict = None, s3_key: 
     names  = {"#s": "status"}
     values = {":s": {"S": status}}
 
-    if qaqc_report:
+    if qaqc_report:  # pragma: no branch — every final status carries a report
         summary = {}
         for k, v in qaqc_report.items():
             if k.startswith("_"):
@@ -74,7 +74,7 @@ def update_status(batch_id: str, status: str, qaqc_report: dict = None, s3_key: 
         expr        += ", qaqc_report = :r"
         values[":r"] = {"M": summary}
 
-    if s3_key:
+    if s3_key:  # pragma: no branch — and an S3 key
         expr        += ", qaqc_report_s3_key = :k"
         values[":k"] = {"S": s3_key}
 

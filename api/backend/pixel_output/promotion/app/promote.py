@@ -138,7 +138,7 @@ def _promote_product(conn, cfg: dict, job_id: str, child_job_ids: list[str]) -> 
         row = list(row)
         for col in array_cols:
             idx = col_indices.get(col)
-            if idx is not None and row[idx] is not None:
+            if idx is not None and row[idx] is not None:  # pragma: no branch — array cols are NOT NULL
                 row[idx] = list(row[idx])
         formatted.append(tuple(row))
 

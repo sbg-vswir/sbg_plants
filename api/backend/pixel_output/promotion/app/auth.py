@@ -25,10 +25,6 @@ def require_superadmin(claims):
     return user_groups
 
 
-def get_username(claims) -> str:
-    return claims.get('cognito:username', 'unknown')
-
-
 def respond(status_code, body):
     return {
         'statusCode': status_code,

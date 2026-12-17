@@ -97,7 +97,10 @@ def _forward_granule_id_set(df: pd.DataFrame, context: CheckContext) -> None:
                          spectra.py to look up the expected band count.
     """
     context.output["granule_id_set"]     = set(df["granule_id"])
-    context.output["granule_gsd_map"]    = dict(zip(df["granule_id"], pd.to_numeric(df["gsd"], errors="coerce")))
+    # blank or non-numeric gsd is reported by the mechanical checks; leave it out
+    # here so the footprint check falls back to the centre point instead of crashing
+    gsd = pd.to_numeric(df["gsd"], errors="coerce")
+    context.output["granule_gsd_map"]    = {g: v for g, v in zip(df["granule_id"], gsd) if pd.notna(v) and v > 0}
     context.output["granule_sensor_map"] = {
         row["granule_id"]: row_key(row, SENSOR_CAMPAIGN_KEY) for _, row in df.iterrows()
     }

@@ -15,7 +15,7 @@ from shapely.geometry import shape
 import psycopg2.extras
 from contextlib import contextmanager
 
-from app.checks.universal import row_key
+from app.checks.universal import is_band_col, row_key
 from app.db_refs import PLOT_KEY
 
 logger     = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ _BOOL_TRUTHY = {"true", "t", "yes", "y", "on", "1"}
 
 def _coerce_bool(series: pd.Series) -> pd.Series:
     def to_bool(val):
-        if pd.isna(val):
+        if pd.isna(val):  # pragma: no cover — parse_files fills blanks with ""
             return None
 
         s = str(val).strip().lower()
@@ -302,7 +302,7 @@ def _load_granule(conn, df: pd.DataFrame | None, batch_id: str) -> int:
         .assign(batch_id=batch_id)
         .replace("", None)
     )
-    if "raster_epsg" in out.columns:
+    if "raster_epsg" in out.columns:  # pragma: no branch — required column
         out["raster_epsg"] = _coerce_int(out["raster_epsg"]).astype(int)  # INTEGER NOT NULL
     out.to_sql(
         "granule", conn, schema="vswir_plants_staging",
@@ -367,7 +367,7 @@ def _load_plot_raster_intersect(conn, gdf: gpd.GeoDataFrame, plot_lookup: dict, 
             WHERE batch_id = %s ORDER BY plot_shape_id
         """, (batch_id,))
         shape_ids = [r[0] for r in cur.fetchall()]
-    if len(shape_ids) != len(gdf):
+    if len(shape_ids) != len(gdf):  # pragma: no cover — invariant guard: purge_staging clears the batch first
         raise RuntimeError(f"expected {len(gdf)} staged plot shapes, found {len(shape_ids)}")
 
     out = pd.DataFrame({
@@ -528,7 +528,7 @@ def _load_spectra(conn, df: pd.DataFrame, plot_lookup: dict, pixel_id_map: dict,
     Bulk insert extracted_spectra using copy_expert.
     Assembles the radiance array per pixel and streams to Postgres.
     """
-    band_cols = sorted([c for c in df.columns if _is_band_col(c)], key=int)
+    band_cols = sorted([c for c in df.columns if is_band_col(c)], key=int)
     plot_ids  = _plot_ids(df, plot_lookup, "spectra.csv")
     glt_rows  = _coerce_int(df["glt_row"]).astype(int)
     glt_cols  = _coerce_int(df["glt_column"]).astype(int)
@@ -542,7 +542,7 @@ def _load_spectra(conn, df: pd.DataFrame, plot_lookup: dict, pixel_id_map: dict,
         radiance = "{" + ",".join(str(row[c]) for c in band_cols) + "}"
         rows.append(f"{pixel_id}\t{radiance}\t{batch_id}\n")
 
-    if not rows:
+    if not rows:  # pragma: no cover — only called with a non-empty spectra file
         return 0
 
     buf = io.StringIO("".join(rows))
@@ -575,9 +575,3 @@ def _plot_ids(df: pd.DataFrame, plot_lookup: dict, file_name: str) -> pd.Series:
     return ids.astype(int)
 
 
-def _is_band_col(col: str) -> bool:
-    try:
-        int(col)
-        return True
-    except (ValueError, TypeError):
-        return False

@@ -37,7 +37,7 @@ def collect_child_job_ids(parent_job_id: str) -> list[str]:
     ):
         for item in page.get("Items", []):
             jid = item.get("job_id", {}).get("S")
-            if jid:
+            if jid:  # pragma: no branch — job_id is the table key, always present
                 child_job_ids.append(jid)
 
     return child_job_ids

@@ -119,7 +119,7 @@ def check_no_missing_values(df: pd.DataFrame, required: list[str], file_name: st
     """No null or blank values allowed in required columns."""
     errors = []
     for col in required:
-        if col not in df.columns:
+        if col not in df.columns:  # pragma: no cover — callers stop on missing required columns
             continue
         blank_rows = df[df[col].isnull() | (df[col].astype(str).str.strip() == "")].index
         for r in blank_rows:
@@ -152,6 +152,15 @@ def check_enum_values(
                 column=col,
             ))
     return errors
+
+
+def is_band_col(col) -> bool:
+    """Spectra band columns are named 0, 1, 2, ... — non-negative integers.
+    Used by both the spectra check and the staging load so they always agree."""
+    try:
+        return int(col) >= 0
+    except (ValueError, TypeError):
+        return False
 
 
 def check_no_duplicates(df: pd.DataFrame, pk_cols: list[str], file_name: str) -> list[dict]:
@@ -232,7 +241,7 @@ def check_castable(df: pd.DataFrame, type_cols: dict, file_name: str) -> list[di
                         raise ValueError
                 elif typ == "date":
                     pd.to_datetime(str(val), dayfirst=False)
-                elif typ == "time":
+                elif typ == "time":  # pragma: no branch — config types are float/int/bool/date/time
                     _parse_time(val)
             except (ValueError, TypeError):
                 errors.append(_err(
@@ -425,10 +434,10 @@ def normalize(val, typ: str = "str"):
         if typ == "int":
             return int(float(s))
         if typ == "bool":
-            if isinstance(val, bool):
+            if isinstance(val, bool):  # pragma: no branch — check_castable already turned bundle bools into bool
                 return val
-            low = s.lower()
-            return True if low in _BOOL_TRUE else False if low in _BOOL_FALSE else s
+            low = s.lower()  # pragma: no cover — as above
+            return True if low in _BOOL_TRUE else False if low in _BOOL_FALSE else s  # pragma: no cover
         if typ == "date":
             return pd.to_datetime(s).date().isoformat()
     except (ValueError, TypeError):

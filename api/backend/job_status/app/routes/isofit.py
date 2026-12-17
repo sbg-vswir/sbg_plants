@@ -9,14 +9,19 @@ logger = logging.getLogger(__name__)
 
 def list_jobs(event: dict) -> dict:
     """GET /isofit_jobs — list recent isofit parent jobs."""
+    qs = event.get("queryStringParameters") or {}
     try:
         claims = get_claims(event)
         require_admin(claims)
+        try:
+            limit = min(int(qs.get("limit", 5)), 50)
+        except ValueError:
+            raise ValueError(f"limit must be a whole number, got '{qs.get('limit')}'")
+        if limit < 1:
+            raise ValueError("limit must be at least 1")
     except Exception as err:
         return handle_error(err)
 
-    qs = event.get("queryStringParameters") or {}
-    limit = min(int(qs.get("limit", 5)), 50)
     job_type = qs.get("job_type", "isofit_parent")
 
     jobs = dynamo.list_parent_jobs(limit, job_type=job_type)
@@ -97,7 +102,7 @@ def job_summary(event: dict, parent_job_id: str) -> dict:
         if corrected == "failed":
             _collect_pixel_ids(item, failed_jobs_pixel_ids)
 
-        elif corrected == "complete":
+        elif corrected == "complete":  # pragma: no branch — reconcile only returns failed/complete
             pixel_count      = int(item.get("pixel_count",      {}).get("N", 0))
             pixels_processed = int(item.get("pixels_processed", {}).get("N", 0))
             delta = max(pixel_count - pixels_processed, 0)

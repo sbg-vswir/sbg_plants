@@ -50,12 +50,12 @@ CORE_PROPS = ["campaign_name", "plot_name", "site_id", "granule_id"]
 
 def _is_blank(val) -> bool:
     """True if val is None, NaN, or an empty/whitespace-only string."""
-    if val is None:
+    if val is None:  # pragma: no cover — parse_files fills blanks with ""
         return True
     try:
-        if val != val:  # NaN
+        if val != val:  # NaN  # pragma: no cover — as above
             return True
-    except Exception:
+    except Exception:  # pragma: no cover — as above
         pass
     return isinstance(val, str) and val.strip() == ""
 
@@ -85,6 +85,10 @@ def check(context: CheckContext) -> CheckResult:
         errors += geom_errors
         if geom is None:
             continue  # can't check properties without a valid geometry
+        if geom is not row[geom_col]:
+            # repaired by make_valid: stage the repaired shape (what the
+            # pixel checks used), never the invalid original
+            gdf_plots.loc[gdf_plots.index[i], geom_col] = geom
 
         prop_errors, prop_warnings, props = _check_properties(
             row, geom_col, feat_num, context.enums
@@ -132,7 +136,7 @@ def _check_geodataframe_structure(gdf_plots: gpd.GeoDataFrame) -> tuple[list[dic
     """Plots GeoDataFrame must be non-empty and carry a geometry column."""
     if gdf_plots is None or gdf_plots.empty:
         return [_e(None, "plots file has no features")], []
-    if gdf_plots.geometry.name not in gdf_plots.columns:
+    if gdf_plots.geometry.name not in gdf_plots.columns:  # pragma: no cover — geopandas always has one
         return [_e(None, "plots file has no geometry column")], []
     return [], []
 
@@ -160,12 +164,15 @@ def _check_geometry(row, geom_col: str, feat_num: int) -> tuple:
         errors.append(_e(feat_num, "coordinates outside WGS84 bounds (EPSG:4326 expected)"))
 
     if not geom.is_valid:
-        geom = make_valid(geom)
-        if not geom.is_valid:
-            errors.append(_e(feat_num, "polygon is not topologically valid"))
-
-    if geom.area == 0:
-        errors.append(_e(feat_num, "polygon has zero area"))
+        # Accept the repair only if it is still one polygon. A zero-area shape
+        # repairs to a point/line and a self-crossing one to several polygons;
+        # passing those on crashed the spectra check (no .exterior).
+        fixed = make_valid(geom)
+        if fixed.area == 0:
+            return None, errors + [_e(feat_num, "polygon has zero area")]
+        if fixed.geom_type != "Polygon" or not fixed.is_valid:
+            return None, errors + [_e(feat_num, "polygon is not topologically valid (it crosses itself) — fix the shape")]
+        geom = fixed
 
     return geom, errors
 

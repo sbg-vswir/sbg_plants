@@ -185,7 +185,7 @@ def _check_scopes_exist(df: pd.DataFrame, context: CheckContext) -> list[dict]:
     traits = context.data.get("traits")
     if traits is None:
         traits = pd.DataFrame(columns=["campaign_name", "trait", "method"])
-    if "trait" in traits.columns:
+    if "trait" in traits.columns:  # pragma: no branch — the traits check always adds it
         traits = traits[traits["trait"].astype(str).str.strip() != ""]  # skip sample-only rows
 
     # sensor scopes cover every sensor_date of the sensor, so compare on (campaign, sensor)

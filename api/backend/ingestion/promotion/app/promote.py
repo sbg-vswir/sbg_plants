@@ -88,10 +88,6 @@ def promote(conn, batch_id: str):
             count = _promote_table(conn, batch_id, table, prod_cols, select_cols)
             logger.info("Promoted %d row(s) into %s", count, table)
 
-        logger.info("Refreshing plot_pixels_mv")
-        with conn.cursor() as cur:
-            cur.execute("REFRESH MATERIALIZED VIEW CONCURRENTLY vswir_plants.plot_pixels_mv")
-
         logger.info("Cleaning up staging")
         _cleanup_staging(conn, batch_id)
 

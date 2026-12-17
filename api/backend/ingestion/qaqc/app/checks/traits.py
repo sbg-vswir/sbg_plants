@@ -231,7 +231,7 @@ def _check_duplicate_rows(df: pd.DataFrame) -> list[dict]:
     duplicate group falls into.
     """
     missing = [c for c in _DUP_KEY_COLS if c not in df.columns]
-    if missing:
+    if missing:  # pragma: no cover — check() returns early on missing required columns
         return []
 
     dupe_mask = df.duplicated(subset=_DUP_KEY_COLS, keep=False)

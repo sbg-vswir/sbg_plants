@@ -44,7 +44,7 @@ def _resolve_schema(params: dict, event: dict) -> tuple[str, dict | None]:
             logger.debug("all claim keys: %s", list(claims.keys()))
             require_admin(claims)
         except PermissionError as err:
-            return handle_error(err)
+            return "vswir_plants", handle_error(err)
     return _SCHEMA_TO_PG[schema], None
 
 
@@ -206,7 +206,7 @@ def handle_view_query(event, view_name):
             select = [select]
         invalid = set(select) - set(get_selectable_columns(view_name))
         if invalid:
-            return {"statusCode": 400, "body": json.dumps({"error": f"Invalid columns: {', '.join(invalid)}"})}
+            return {"statusCode": 400, "body": json.dumps({"error": f"Invalid columns: {', '.join(map(str, invalid))}"})}
         select_statement = ", ".join(select)
 
     # filters

@@ -45,10 +45,11 @@ def get_claims(event: dict) -> dict:
 
 
 def require_superadmin(claims: dict):
-    groups = claims.get("cognito:groups", "")
-    if isinstance(groups, str):
-        groups = groups.split(",")
-    if "superadmins" not in groups:
+    # API Gateway passes Cognito's groups as one string, "[g1 g2]" (same parsing
+    # as promotion's auth.py). Splitting on "," left the brackets on, so a real
+    # superadmin's "[superadmins]" never matched.
+    cleaned = claims.get("cognito:groups", "").strip("[]")
+    if "superadmins" not in cleaned.split():
         raise PermissionError("superadmins group required")
 
 

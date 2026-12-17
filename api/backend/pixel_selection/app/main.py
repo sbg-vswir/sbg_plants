@@ -192,10 +192,13 @@ def lambda_handler(event, context):
     try:
         claims = get_claims(event)
         require_superadmin(claims)
+        body = json.loads(event.get("body") or "{}")
+        if not isinstance(body, dict):
+            raise ValueError("request body must be a JSON object")
+    except json.JSONDecodeError:
+        return handle_error(ValueError("request body is not valid JSON"))
     except Exception as err:
         return handle_error(err)
-
-    body = json.loads(event.get("body", "{}"))
 
     submitted_by = (
         event.get("requestContext", {})

@@ -9,6 +9,9 @@ logger = logging.getLogger(__name__)
 
 s3 = boto3.client("s3")
 CHUNK_SIZE = 30000
+# S3 rejects a multipart upload whose parts (all but the last) are under 5 MiB.
+# CSV text is collected until it reaches this size before being sent as a part.
+MIN_PART_BYTES = 8 * 1024 * 1024
 
 
 def stream_to_s3(
@@ -31,9 +34,24 @@ def stream_to_s3(
     logger.debug("Started multipart upload: %s", mpu["UploadId"])
 
     parts          = []
-    part_number    = 1
     rows_processed = 0
     header_written = False
+    pending        = []   # encoded CSV text not yet sent
+    pending_bytes  = 0
+
+    def upload_pending():
+        nonlocal pending, pending_bytes
+        part_number = len(parts) + 1
+        response = s3.upload_part(
+            Bucket=bucket,
+            Key=key,
+            PartNumber=part_number,
+            UploadId=mpu["UploadId"],
+            Body=b"".join(pending),
+        )
+        parts.append({"ETag": response["ETag"], "PartNumber": part_number})
+        logger.debug("Uploaded part %d (%d bytes) — ETag %s", part_number, pending_bytes, response["ETag"])
+        pending, pending_bytes = [], 0
 
     try:
         with conn.cursor(name="stream_cursor") as cur:
@@ -52,26 +70,21 @@ def stream_to_s3(
 
                 buffer = dataframe_to_csv_buffer(chunk, write_header=not header_written)
                 header_written = True
-
-                response = s3.upload_part(
-                    Bucket=bucket,
-                    Key=key,
-                    PartNumber=part_number,
-                    UploadId=mpu["UploadId"],
-                    Body=buffer.read(),
-                )
+                pending.append(buffer.read().encode("utf-8"))
+                pending_bytes += len(pending[-1])
                 buffer.close()
 
-                parts.append({"ETag": response["ETag"], "PartNumber": part_number})
-                logger.debug("Uploaded part %d — ETag %s", part_number, response["ETag"])
+                if pending_bytes >= MIN_PART_BYTES:
+                    upload_pending()
 
-                part_number    += 1
                 rows_processed += len(rows)
                 update_progress(job_id, rows_processed, job_table)
                 logger.debug("Progress: rows_processed=%d job_id=%s", rows_processed, job_id)
 
-        if not parts:
+        if not header_written:
             raise ValueError(f"Query returned no rows for job_id={job_id}")
+        if pending:
+            upload_pending()   # the last part may be any size
 
         s3.complete_multipart_upload(
             Bucket=bucket,
