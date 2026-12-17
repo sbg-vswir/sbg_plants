@@ -100,19 +100,6 @@ resource "aws_route_table_association" "private" {
 #     route_table_id = element(aws_route_table.private.*.id, count.index)
 # }
 
-resource "aws_security_group" "main" {
-  name        = "vswir-plants_security_group"
-  description = "security group for plants database"
-  vpc_id      = aws_vpc.main.id
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-}
-
 data "aws_ami" "ubuntu" {
   most_recent = true
 

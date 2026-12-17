@@ -476,6 +476,14 @@ resource "aws_dynamodb_table" "export_jobs" {
     projection_type = "ALL"
   }
 
+  server_side_encryption {
+    enabled = true
+  }
+
+  point_in_time_recovery {
+    enabled = true
+  }
+
   tags = var.tags
 }
 
