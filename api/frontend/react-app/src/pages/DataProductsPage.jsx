@@ -32,6 +32,7 @@ import { useLinkedQuery } from '../hooks/useLinkedQuery';
 import { useAlgorithmJob } from '../hooks/useAlgorithmJob';
 import { useSpectraExtraction } from '../hooks/useSpectraExtraction';
 import { ALGORITHM_REGISTRY, DEFAULT_ALGORITHM } from '../config/algorithmConfig';
+import { rowsToCsv } from '../utils/linkedQueryExport';
 
 function DataProductsPage() {
   const q = useLinkedQuery();
@@ -72,21 +73,7 @@ function DataProductsPage() {
     try {
       const rows = await q.getMergedDownloadData();
       if (!rows.length) { q.setError('No data to download'); return; }
-      const cols = Object.keys(rows[0]);
-      const lines = [
-        cols.join(','),
-        ...rows.map(row =>
-          cols.map(c => {
-            const val = row[c];
-            if (val === null || val === undefined) return '';
-            const str = String(val);
-            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-              return `"${str.replace(/"/g, '""')}"`;
-            }
-            return str;
-          }).join(',')
-        ),
-      ].join('\n');
+      const lines = rowsToCsv(rows);
       const blob = new Blob(['\uFEFF' + lines], { type: 'text/csv;charset=utf-8;' });
       const url  = URL.createObjectURL(blob);
       const link = document.createElement('a');

@@ -34,15 +34,17 @@ function SectionHeader({ title, count }) {
   );
 }
 
-function GranuleCard({ g, open, onToggle, plotId }) {
+const GranuleCard = React.forwardRef(function GranuleCard({ g, open, onToggle, plotId, selected, onHover }, ref) {
   const pixelCount = (g.plot_pixel_map && plotId != null)
     ? (g.plot_pixel_map[String(plotId)] ?? null)
     : null;
   return (
-    <Box sx={{ borderRadius: 1, border: '1px solid', borderColor: 'grey.200' }}>
+    <Box ref={ref} sx={{ borderRadius: 1, border: selected ? '2px solid #CE9E4A' : '1px solid', borderColor: selected ? '#CE9E4A' : 'grey.200' }}>
       <Box
-        sx={{ px: 1.5, py: 1, cursor: 'pointer', bgcolor: 'grey.50', borderRadius: open ? '4px 4px 0 0' : 1, '&:hover': { bgcolor: '#F6E9C9' } }}
+        sx={{ px: 1.5, py: 1, cursor: 'pointer', bgcolor: selected ? '#F6E9C9' : 'grey.50', borderRadius: open ? '4px 4px 0 0' : 1, '&:hover': { bgcolor: '#F6E9C9' } }}
         onClick={() => onToggle()}
+        onMouseEnter={onHover ? () => onHover(true) : undefined}
+        onMouseLeave={onHover ? () => onHover(false) : undefined}
       >
         {/* Row 1: granule ID + chevron */}
         <Stack direction="row" alignItems="flex-start" justifyContent="space-between">
@@ -61,6 +63,7 @@ function GranuleCard({ g, open, onToggle, plotId }) {
         <Stack direction="row" spacing={0.5} sx={{ mt: 0.25, flexWrap: 'wrap', gap: 0.25 }}>
           <Typography variant="caption" color="text.secondary">
             {dateStr(g.acquisition_date) ?? '—'}
+            {g.acquisition_start_time ? ` ${String(g.acquisition_start_time).slice(0, 5)}` : ''}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             · {g.cloudy_conditions ?? '—'}
@@ -83,7 +86,7 @@ function GranuleCard({ g, open, onToggle, plotId }) {
       </Collapse>
     </Box>
   );
-}
+});
 
 function PlotSidePanel({ plotId, traits, granules, onClose }) {
   const [open, setOpen] = useState(true);
@@ -283,13 +286,31 @@ function SampleItem({ sample, open, onToggle }) {
   );
 }
 
-export function PlotDetailsPane({ plotId, plotName: plotNameProp, traits, granules, onClose, height }) {
+export function PlotDetailsPane({
+  plotId, plotName: plotNameProp, traits, granules, onClose, height,
+  selectedGranuleId, onSelectGranule, onPreviewGranule,
+}) {
   const [tab, setTab] = useState(0);   // 0 = traits, 1 = granules; kept when switching plots
   const [openSampleKey, setOpenSampleKey] = useState(null);
   const [openGranuleIdx, setOpenGranuleIdx] = useState(null);
   const samples = React.useMemo(() => groupSamples(traits), [traits]);
+  // Newest first, like the map's date picker.
+  const sortedGranules = React.useMemo(() => [...granules].sort((a, b) =>
+    `${b.acquisition_date ?? ''} ${b.acquisition_start_time ?? ''}`.localeCompare(`${a.acquisition_date ?? ''} ${a.acquisition_start_time ?? ''}`)),
+  [granules]);
+  const cardRefs = React.useRef({});
 
   useEffect(() => { setOpenSampleKey(null); setOpenGranuleIdx(null); }, [plotId]);
+
+  // A granule chosen on the map: show the Granules tab with its card open and in view.
+  useEffect(() => {
+    if (!selectedGranuleId) return;
+    setTab(1);
+    const idx = sortedGranules.findIndex(g => g.granule_id === selectedGranuleId);
+    if (idx >= 0) setOpenGranuleIdx(idx);
+    const id = requestAnimationFrame(() => cardRefs.current[selectedGranuleId]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    return () => cancelAnimationFrame(id);
+  }, [selectedGranuleId, sortedGranules]);
 
   if (!plotId) {
     return (
@@ -343,12 +364,27 @@ export function PlotDetailsPane({ plotId, plotName: plotNameProp, traits, granul
           </Typography>
         ) : (
           <Stack spacing={1}>
-            {granules.map((g, i) => (
+            {onSelectGranule && (
+              <Typography variant="caption" color="text.secondary">
+                Click a granule to show its shape of this plot and its pixels on the map.
+              </Typography>
+            )}
+            {sortedGranules.map((g, i) => (
               <GranuleCard
-                key={i}
+                key={g.granule_id ?? i}
+                ref={(el) => { if (g.granule_id) cardRefs.current[g.granule_id] = el; }}
                 g={g}
                 open={openGranuleIdx === i}
-                onToggle={() => setOpenGranuleIdx(openGranuleIdx === i ? null : i)}
+                selected={selectedGranuleId != null && g.granule_id === selectedGranuleId}
+                onToggle={() => {
+                  const closing = openGranuleIdx === i;
+                  setOpenGranuleIdx(closing ? null : i);
+                  if (onSelectGranule) {
+                    onPreviewGranule?.(null);
+                    onSelectGranule(closing && g.granule_id === selectedGranuleId ? null : g.granule_id);
+                  }
+                }}
+                onHover={onPreviewGranule ? (on) => onPreviewGranule(on ? g.granule_id : null) : undefined}
                 plotId={plotId}
               />
             ))}

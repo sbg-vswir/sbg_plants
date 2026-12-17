@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
   Box, Stack, Button, CircularProgress, Alert,
   Typography, Divider, Paper, ToggleButtonGroup, ToggleButton,
@@ -31,7 +31,14 @@ import { useSpectraExtraction } from '../hooks/useSpectraExtraction';
 
 function LinkedQueryPage() {
   const q = useLinkedQuery();
+  // granule_id -> granule row, for date labels on the map.
+  const granuleInfo = useMemo(
+    () => Object.fromEntries((q.granules || []).map(g => [g.granule_id, g])),
+    [q.granules],
+  );
   const clearDrawnRef = useRef(null);
+  // Shared by the map and the Granules tab: previews a granule's shape of the selected plot.
+  const granulePreviewRef = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
@@ -228,6 +235,11 @@ function LinkedQueryPage() {
                 zoom={6}
                 onFeatureClick={q.setSelectedPlotId}
                 selectedPlotId={q.selectedPlotId}
+                selectedGranuleId={q.selectedGranuleId}
+                onGranuleSelect={q.setSelectedGranuleId}
+                granuleInfo={granuleInfo}
+                granulePreviewRef={granulePreviewRef}
+                footprints={q.footprints}
                 onShapeDrawn={q.setDrawnGeojson}
                 clearDrawnRef={clearDrawnRef}
                 drawnShape={q.geojsonContent && q.geojsonIsDrawn ? q.geojsonContent : null}
@@ -241,6 +253,9 @@ function LinkedQueryPage() {
                   plotName={q.selectedPlotName}
                   traits={q.selectedTraits}
                   granules={q.selectedGranules}
+                  selectedGranuleId={q.selectedGranuleId}
+                  onSelectGranule={q.setSelectedGranuleId}
+                  onPreviewGranule={(gid) => granulePreviewRef.current?.(gid)}
                   onClose={() => q.setSelectedPlotId(null)}
                   height={420}
                 />
@@ -256,6 +271,9 @@ function LinkedQueryPage() {
                     plotName={q.selectedPlotName}
                     traits={q.selectedTraits}
                     granules={q.selectedGranules}
+                    selectedGranuleId={q.selectedGranuleId}
+                    onSelectGranule={q.setSelectedGranuleId}
+                    onPreviewGranule={(gid) => granulePreviewRef.current?.(gid)}
                     onClose={() => q.setSelectedPlotId(null)}
                     height="100%"
                   />

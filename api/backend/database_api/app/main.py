@@ -12,6 +12,7 @@ from app.query import execute_query, build_query
 from app.view_config import VIEW_CONFIG, get_selectable_columns
 from app.sqs import send_sqs
 from app.orchestration import run_linked_query
+from app.pixels import handle_pixel_footprints
 from app.auth import get_claims, require_admin, handle_error
 
 
@@ -262,6 +263,24 @@ def handle_view_query(event, view_name):
     return _format_response(df, view_name, format_type)
 
 
+def handle_pixels(event):
+    """POST /query/pixels — pixel footprints for one plot on one granule."""
+    try:
+        body = _parse_body(event)
+    except ValueError as exc:
+        return {"statusCode": 400, "body": json.dumps({"error": str(exc)})}
+
+    pg_schema, err = _resolve_schema(body, event)
+    if err:
+        return err
+
+    try:
+        return handle_pixel_footprints(body, pg_schema)
+    except Exception as exc:
+        logger.exception("Pixel footprint error")
+        return {"statusCode": 500, "body": json.dumps({"error": f"Server error: {exc}"})}
+
+
 # ---------------------------------------------------------------------------
 # Lambda entry point
 # ---------------------------------------------------------------------------
@@ -282,6 +301,9 @@ def lambda_handler(event, context):
         return handle_linked_query(event)
 
     # Fixed sub-routes — checked before the /{view_name} wildcard
+    if path == "/query/pixels" and http_method == "POST":
+        return handle_pixels(event)
+
     if path == "/query/spectra":
         return handle_view_query(event, "extracted_spectra_view")
 

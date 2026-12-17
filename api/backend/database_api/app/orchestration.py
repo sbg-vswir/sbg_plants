@@ -309,14 +309,18 @@ def _fetch_granules(plot_ids_page, granule_filters, schema: str):
     sql = f"""
         {cte_sql},
         pixel_plot_counts AS (
-            SELECT px.granule_id, px.plot_id, count(*) AS pixel_count
+            SELECT px.granule_id, px.plot_id, count(*) AS pixel_count,
+                   array_agg(px.pixel_id ORDER BY px.pixel_id) AS pixel_ids
             FROM "{schema}".pixel px
             WHERE {pixel_fragment}
             GROUP BY px.granule_id, px.plot_id
         ),
+        -- Per granule: pixel count and pixel ids for each plot, so a trait row
+        -- can be joined to its own plot's spectra (not the whole granule's).
         plot_pixel_maps AS (
             SELECT granule_id,
-                   json_object_agg(plot_id::text, pixel_count)::jsonb AS plot_pixel_map
+                   json_object_agg(plot_id::text, pixel_count)::jsonb AS plot_pixel_map,
+                   json_object_agg(plot_id::text, pixel_ids)::jsonb   AS plot_pixel_ids
             FROM pixel_plot_counts
             GROUP BY granule_id
         )
@@ -331,7 +335,8 @@ def _fetch_granules(plot_ids_page, granule_filters, schema: str):
             fg.cloud_type,
             array_agg(DISTINCT px.plot_id)              AS plot_ids,
             array_agg(px.pixel_id ORDER BY px.pixel_id) AS pixel_ids,
-            ppm.plot_pixel_map
+            ppm.plot_pixel_map,
+            ppm.plot_pixel_ids
         FROM filtered_granules fg
         JOIN "{schema}".pixel px ON px.granule_id = fg.granule_id
         JOIN plot_pixel_maps ppm ON ppm.granule_id = fg.granule_id
@@ -340,7 +345,7 @@ def _fetch_granules(plot_ids_page, granule_filters, schema: str):
             fg.granule_id, fg.campaign_name, fg.sensor_name, fg.sensor_date,
             fg.acquisition_date, fg.acquisition_start_time,
             fg.cloudy_conditions, fg.cloud_type,
-            ppm.plot_pixel_map
+            ppm.plot_pixel_map, ppm.plot_pixel_ids
     """
     logger.debug("Fetch granules SQL: %s", sql)
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, startTransition } from 'react';
 import { Paper, Typography, Box, Stack, Chip, IconButton, Collapse, Tooltip } from '@mui/material';
 import { Map as MapIcon, ExpandMore as ExpandMoreIcon, ExpandLess as ExpandLessIcon } from '@mui/icons-material';
-import { MapContainer, TileLayer, GeoJSON, useMap, ScaleControl } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, useMap, ScaleControl, Pane } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-draw';
@@ -116,20 +116,56 @@ const HALO_STYLE       = { weight: 1, color: palette.secondary.main, fillColor: 
 const HALO_HOVER_FILL  = 0.55;
 const haloRadius = (zoom) => Math.max(4, Math.min(14, zoom - 4));
 
-// Selected plot: thicker dotted outlines with a dark-blue fill.
-const SELECTED_STYLE = { weight: 2.5, color: '#000', opacity: 1, dashArray: '2 3', fill: true, fillColor: palette.primary.main, fillOpacity: 0.25 };
+// Selected plot: EMIT-gold fill (the app's "selected" colour) with solid black
+// boundaries (unselected plots are dotted black).
+const SELECTED_COLOR = '#CE9E4A';
+const SELECTED_STYLE = { weight: 2.5, color: '#000', opacity: 1, dashArray: null, fill: true, fillColor: SELECTED_COLOR, fillOpacity: 0.35 };
+// Selected plot with one granule chosen: that granule's shape solid white and
+// on top, the plot's other shapes faded.
+const GRANULE_STYLE = { weight: 3, color: '#FFFFFF', opacity: 1, dashArray: null, fill: true, fillColor: SELECTED_COLOR, fillOpacity: 0.2 };
+const FADED_STYLE   = { weight: 1, color: '#000', opacity: 0.3, dashArray: '2 3', fill: false };
+// A date hovered in the picker or Granules tab while another date is chosen:
+// dashed outline on top, no fill, so the chosen date's shape and pixels stay as they are.
+const PREVIEW_STYLE = { weight: 2.5, color: '#FFFFFF', opacity: 1, dashArray: '6 4', fill: false };
+// Pixel footprints of the chosen granule (drawn above the shapes, not clickable).
+const FOOTPRINT_STYLE       = { weight: 1, color: '#00E5FF', opacity: 0.95, fillColor: '#00E5FF', fillOpacity: 0.2 };
+const FOOTPRINT_SHADE_STYLE = { ...FOOTPRINT_STYLE, color: '#9aa7b0', fillColor: '#5b6770', fillOpacity: 0.35, dashArray: '2 2' };
+// Zoom at which 1 m pixels are big enough to see; choosing a granule zooms in to at least this.
+const FOOTPRINT_MIN_ZOOM = 18;
+// Selecting a plot zooms in toward it, but no closer than this.
+const PLOT_SELECT_MAX_ZOOM = 17;
+
+// Granule label for the date picker: "2018-06-13 17:55".
+function granuleWhen(info, granuleId) {
+  const date = info?.acquisition_date ? String(info.acquisition_date).slice(0, 10) : null;
+  const time = info?.acquisition_start_time ? String(info.acquisition_start_time).slice(0, 5) : null;
+  if (date) return [date, time].filter(Boolean).join(' ');
+  // Not in the page's granule list (e.g. excluded by a granule filter): use the id.
+  const m = /_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/.exec(granuleId || '');
+  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}` : granuleId;
+}
+function granuleSortKey(info, granuleId) {
+  return `${granuleWhen(info, granuleId)}|${granuleId}`;
+}
 
 // FeatureClickHandler — all of a plot's shapes (dotted) + one light-blue halo per plot,
 // and click handling.
 // A click selects the plot under the cursor; when several plots are under it,
 // onMultiHit opens a small picker listing them instead.
-function FeatureClickHandler({ mapData, onFeatureClick, onMultiHit, highlightRef, selectedPlotId, resultKey }) {
+function FeatureClickHandler({
+  mapData, onFeatureClick, onMultiHit, highlightRef, selectedPlotId, resultKey,
+  selectedGranuleId, onGranuleSelect, granulePreviewRef,
+}) {
   const map = useMap();
   const polyLayerRef = useRef(null);
   const haloLayerRef = useRef(null);
   const plotsRef     = useRef(new Map());
   const selectedRef  = useRef(selectedPlotId);
   selectedRef.current = selectedPlotId;
+  const granuleRef   = useRef(selectedGranuleId);
+  granuleRef.current = selectedGranuleId;
+  const previewRef   = useRef(null);      // granule hovered in the picker or the Granules tab
+  const restyleRef   = useRef(null);
 
   useEffect(() => {
     if (!onFeatureClick || !mapData?.features?.length) return;
@@ -147,13 +183,46 @@ function FeatureClickHandler({ mapData, onFeatureClick, onMultiHit, highlightRef
     });
     plotsRef.current = plots;
 
-    // Don't bringToFront() on hover: re-ordering the shape under the cursor makes the
-    // browser fire mouseout/mouseover again, which loops and swallows clicks.
+    // Style each of a plot's shapes: plain, selected, or (selected plot with a
+    // granule chosen or previewed) that granule's shape highlighted, others faded.
+    // Only bring shapes to front when asked (not on hover: re-ordering the shape
+    // under the cursor makes the browser fire mouseout/mouseover again, which
+    // loops and swallows clicks).
+    const stylePlot = (e, hover, toFront) => {
+      const isSel  = e.plotId === selectedRef.current;
+      const chosen = isSel ? granuleRef.current : null;
+      const prev   = isSel ? previewRef.current : null;
+      const has = (sub, gid) => gid && (sub.feature?.properties?.granule_ids || []).includes(gid);
+      const front = [];
+      e.layer?.eachLayer((sub) => {
+        let s;
+        if (!isSel) s = POLY_STYLE;
+        else if (chosen) {
+          // A date is chosen: its shape stays; a different hovered date is a dashed preview.
+          if (prev && prev !== chosen && has(sub, prev)) { s = PREVIEW_STYLE; front.push([2, sub]); }
+          else if (has(sub, chosen)) { s = GRANULE_STYLE; front.push([1, sub]); }
+          else s = FADED_STYLE;
+        } else if (prev) {
+          // No date chosen yet: the hovered date's shape is highlighted.
+          if (has(sub, prev)) { s = GRANULE_STYLE; front.push([1, sub]); } else s = FADED_STYLE;
+        } else { s = SELECTED_STYLE; front.push([0, sub]); }
+        sub.setStyle(hover ? { ...s, weight: Math.max(s.weight, POLY_HOVER_STYLE.weight) } : s);
+      });
+      // Chosen shape above the rest, a hovered preview above that.
+      if (toFront) front.sort((a, b) => a[0] - b[0]).forEach(([, sub]) => sub.bringToFront());
+      // The selected plot's halo turns orange too, so it is easy to find zoomed out.
+      e.halo?.setStyle(isSel
+        ? { color: SELECTED_COLOR, fillColor: SELECTED_COLOR, fillOpacity: 0.6 }
+        : { color: HALO_STYLE.color, fillColor: HALO_STYLE.fillColor });
+      if (toFront && isSel) e.halo?.bringToFront();
+    };
+    restyleRef.current = (plotId, toFront) => { const e = plots.get(plotId); if (e) stylePlot(e, false, toFront); };
+
     const hoverPlot = (e, on) => {
-      const base = e.plotId === selectedRef.current ? SELECTED_STYLE : POLY_STYLE;
-      e.layer?.setStyle(on ? { ...base, ...POLY_HOVER_STYLE } : base);
+      stylePlot(e, on, false);
+      const selHalo = e.plotId === selectedRef.current;
       e.halo?.setStyle({
-        fillOpacity: on ? HALO_HOVER_FILL : HALO_STYLE.fillOpacity,
+        fillOpacity: on ? HALO_HOVER_FILL : (selHalo ? 0.6 : HALO_STYLE.fillOpacity),
         radius:      haloRadius(map.getZoom()) + (on ? 3 : 0),
       });
     };
@@ -190,6 +259,14 @@ function FeatureClickHandler({ mapData, onFeatureClick, onMultiHit, highlightRef
     if (highlightRef) {
       highlightRef.current = (plotId, on) => { const e = plots.get(plotId); if (e) hoverPlot(e, on); };
     }
+    // Lets the date picker and the Granules tab preview a granule's shape.
+    if (granulePreviewRef) {
+      granulePreviewRef.current = (granuleId) => {
+        previewRef.current = granuleId || null;
+        const e = plots.get(selectedRef.current);
+        if (e) stylePlot(e, false, true);
+      };
+    }
 
     // Is the click inside one of the plot's shapes, or within a few pixels of a tiny one?
     const hitsFeature = (feature, lat, lng, clickPt) => {
@@ -213,7 +290,26 @@ function FeatureClickHandler({ mapData, onFeatureClick, onMultiHit, highlightRef
         const onShape = onHalo || e.features.some(f => hitsFeature(f, lat, lng, clickPt));
         if (onShape) hits.push(e);
       });
-      if (hits.length === 0) { onMultiHit?.(null); return; }
+      if (hits.length === 0) {
+        onMultiHit?.(null);
+        if (granuleRef.current) onGranuleSelect?.(null);   // empty map: back to all shapes
+        return;
+      }
+
+      // Clicking the selected plot again cycles: all shapes → pick a date → all shapes.
+      const selHit = onGranuleSelect && hits.find(e => e.plotId === selectedRef.current);
+      if (selHit) {
+        if (granuleRef.current) { onMultiHit?.(null); onGranuleSelect(null); return; }
+        const under = selHit.features.filter(f => hitsFeature(f, lat, lng, clickPt));
+        const granuleIds = [...new Set((under.length ? under : selHit.features)
+          .flatMap(f => f.properties?.granule_ids || []))];
+        const others = hits.filter(e => e !== selHit).map(e => ({ plotId: e.plotId, properties: e.properties }));
+        if (granuleIds.length === 1 && others.length === 0) { onMultiHit?.(null); onGranuleSelect(granuleIds[0]); return; }
+        if (granuleIds.length === 0 && others.length === 0) { onMultiHit?.(null); return; }
+        onMultiHit?.({ x: clickPt.x, y: clickPt.y, plotId: selHit.plotId, granuleIds, plots: others });
+        return;
+      }
+
       if (hits.length === 1 || !onMultiHit) { onMultiHit?.(null); startTransition(() => onFeatureClick(hits[0].plotId)); return; }
       onMultiHit({
         x: clickPt.x,
@@ -240,19 +336,59 @@ function FeatureClickHandler({ mapData, onFeatureClick, onMultiHit, highlightRef
       map.off('movestart zoomstart', closePicker);
       map.off('zoomend', onZoom);
       if (highlightRef) highlightRef.current = null;
+      if (granulePreviewRef) granulePreviewRef.current = null;
+      previewRef.current = null;
+      restyleRef.current = null;
       plotsRef.current = new Map();
       if (polyLayerRef.current) { map.removeLayer(polyLayerRef.current); polyLayerRef.current = null; }
       if (haloLayerRef.current) { map.removeLayer(haloLayerRef.current); haloLayerRef.current = null; }
     };
   }, [mapData, onFeatureClick, resultKey, map]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Selected plot: emphasize its shapes.
+  // Selected plot: emphasize its shapes; with a granule chosen, highlight that one.
   useEffect(() => {
-    const e = selectedPlotId != null ? plotsRef.current.get(selectedPlotId) : null;
-    if (!e) return;
-    e.layer?.setStyle(SELECTED_STYLE);
-    return () => e.layer?.setStyle(POLY_STYLE);
-  }, [selectedPlotId, mapData, resultKey, map]);
+    if (selectedPlotId == null) return undefined;
+    previewRef.current = null;
+    restyleRef.current?.(selectedPlotId, true);
+    const plotId = selectedPlotId;
+    return () => {
+      const e = plotsRef.current.get(plotId);
+      e?.layer?.setStyle(POLY_STYLE);
+      e?.halo?.setStyle({ color: HALO_STYLE.color, fillColor: HALO_STYLE.fillColor, fillOpacity: HALO_STYLE.fillOpacity });
+    };
+  }, [selectedPlotId, selectedGranuleId, mapData, resultKey, map]);
+
+  // Selecting a plot zooms in a bit toward it (never out, and not all the way in).
+  useEffect(() => {
+    if (selectedPlotId == null) return;
+    const e = plotsRef.current.get(selectedPlotId);
+    if (!e?.features.length) return;
+    try {
+      const b = L.geoJSON({ type: 'FeatureCollection', features: e.features }).getBounds();
+      if (!b.isValid()) return;
+      const target = Math.min(map.getBoundsZoom(b.pad(1)), PLOT_SELECT_MAX_ZOOM);
+      if (map.getZoom() < target) {
+        map.flyTo(b.getCenter(), target, { duration: 0.6 });
+      } else if (!map.getBounds().contains(b)) {
+        map.panTo(b.getCenter());
+      }
+    } catch { /* empty geometry */ }
+  }, [selectedPlotId, map]);
+
+  // Choosing a granule zooms to its shape when the pixels would be too small to see.
+  useEffect(() => {
+    if (selectedPlotId == null || !selectedGranuleId) return;
+    const e = plotsRef.current.get(selectedPlotId);
+    const feats = e?.features.filter(f => (f.properties?.granule_ids || []).includes(selectedGranuleId)) || [];
+    if (!feats.length) return;
+    try {
+      const b = L.geoJSON({ type: 'FeatureCollection', features: feats }).getBounds();
+      if (!b.isValid()) return;
+      if (map.getZoom() < FOOTPRINT_MIN_ZOOM || !map.getBounds().contains(b)) {
+        map.flyToBounds(b, { padding: [60, 60], maxZoom: 20, duration: 0.6 });
+      }
+    } catch { /* empty geometry */ }
+  }, [selectedPlotId, selectedGranuleId, map]);
 
   return null;
 }
@@ -367,12 +503,21 @@ function plotLabel(props, plotId) {
 function plotSubLabel(props) {
   return [props.campaign_name, props.plot_method, props.site_id].filter(Boolean).join(' · ');
 }
-function PlotPicker({ picker, containerRef, onPick, onClose, highlightRef }) {
+function PickerHeader({ children, top }) {
+  return (
+    <Box sx={{ px: 1.25, py: 0.25, color: '#555', fontSize: 11, borderBottom: '1px solid #c8c8c8', mb: 0.25, ...(top ? {} : { borderTop: '1px solid #c8c8c8', mt: 0.5 }) }}>
+      {children}
+    </Box>
+  );
+}
+function PlotPicker({ picker, containerRef, onPick, onClose, highlightRef, granuleInfo, onPickGranule, granulePreviewRef }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  // A preview left on when the picker closes (Escape, map move) is cleared.
+  useEffect(() => () => granulePreviewRef?.current?.(null), [granulePreviewRef]);
 
   // Keep the menu inside the map: flip left/up when it would overflow.
   const box = containerRef.current?.getBoundingClientRect();
@@ -394,9 +539,32 @@ function PlotPicker({ picker, containerRef, onPick, onClose, highlightRef }) {
         boxShadow: '2px 2px 6px rgba(0,0,0,0.35)', py: 0.5, fontSize: 12,
       }}
     >
-      <Box sx={{ px: 1.25, py: 0.25, color: '#555', fontSize: 11, borderBottom: '1px solid #c8c8c8', mb: 0.25 }}>
-        {picker.plots.length} plots here
-      </Box>
+      {picker.granuleIds && (
+        <>
+          <PickerHeader top>Choose a date ({picker.granuleIds.length})</PickerHeader>
+          {[...picker.granuleIds]
+            .sort((a, b) => granuleSortKey(granuleInfo?.[b], b).localeCompare(granuleSortKey(granuleInfo?.[a], a)))
+            .map((gid) => (
+              <Box
+                key={gid}
+                onClick={() => { granulePreviewRef.current?.(null); onPickGranule(gid); }}
+                onMouseEnter={() => granulePreviewRef.current?.(gid)}
+                onMouseLeave={() => granulePreviewRef.current?.(null)}
+                sx={{ px: 1.25, py: 0.4, cursor: 'default', '&:hover': { bgcolor: '#d6d6d6' } }}
+              >
+                <Box sx={{ color: '#111', whiteSpace: 'nowrap' }}>{granuleWhen(granuleInfo?.[gid], gid)}</Box>
+                <Box sx={{ color: '#666', fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {[granuleInfo?.[gid]?.sensor_name, gid].filter(Boolean).join(' · ')}
+                </Box>
+              </Box>
+            ))}
+        </>
+      )}
+      {picker.plots.length > 0 && (
+        <PickerHeader top={!picker.granuleIds}>
+          {picker.granuleIds ? `Other plots here (${picker.plots.length})` : `${picker.plots.length} plots here`}
+        </PickerHeader>
+      )}
       {picker.plots.map(({ plotId, properties }) => (
         <Box
           key={plotId}
@@ -448,6 +616,7 @@ function MapView({
   mapData, filterData, center, zoom,
   defaultCollapsed = false, height = 500,
   onFeatureClick, onShapeDrawn, clearDrawnRef, drawnShape, selectedPlotId,
+  selectedGranuleId, onGranuleSelect, granuleInfo, granulePreviewRef: granulePreviewRefProp, footprints,
 }) {
   const [resultKey, setResultKey]       = useState(0);
   const [filterKey, setFilterKey]       = useState(0);
@@ -468,6 +637,21 @@ function MapView({
   useEffect(() => () => clearTimeout(hintTimer.current), []);
   const mapBoxRef    = useRef(null);
   const highlightRef = useRef(null);
+  const ownPreviewRef = useRef(null);
+  const granulePreviewRef = granulePreviewRefProp ?? ownPreviewRef;
+  const [showFootprints, setShowFootprints] = useState(true);
+
+  // Escape: back from one granule to all of the plot's shapes.
+  useEffect(() => {
+    if (!selectedGranuleId || !onGranuleSelect) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onGranuleSelect(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedGranuleId, onGranuleSelect]);
+  useEffect(() => { setPicker(null); }, [selectedPlotId, selectedGranuleId]);
+
+  const fpData = footprints?.data?.footprints;
+  const fpCurrent = footprints && footprints.plotId === selectedPlotId && footprints.granuleId === selectedGranuleId;
 
   useEffect(() => { if (mapData)    { setResultKey(prev => prev + 1); setShowResults(true); } setPicker(null); }, [mapData]);
   useEffect(() => { if (filterData) { setFilterKey(prev => prev + 1); setShowFilter(true);  } }, [filterData]);
@@ -532,6 +716,22 @@ function MapView({
                 }}
               />
             )}
+            {fpCurrent && fpData && (
+              <Chip
+                label="Pixel footprints"
+                size="small"
+                onClick={() => setShowFootprints(v => !v)}
+                sx={{
+                  bgcolor:    showFootprints ? '#00A3B8' : 'transparent',
+                  color:      showFootprints ? '#ffffff' : '#00A3B8',
+                  border:     '1px solid',
+                  borderColor: '#00A3B8',
+                  cursor:     'pointer',
+                  fontWeight: 500,
+                  '&:hover': { bgcolor: '#007F8F', borderColor: '#007F8F', color: '#ffffff' },
+                }}
+              />
+            )}
             {mapData && (
               <Chip
                 label="Query results"
@@ -589,9 +789,41 @@ function MapView({
                 highlightRef={highlightRef}
                 selectedPlotId={selectedPlotId}
                 resultKey={resultKey}
+                selectedGranuleId={selectedGranuleId}
+                onGranuleSelect={onGranuleSelect}
+                granulePreviewRef={granulePreviewRef}
               />
             )}
+            {/* Above the plot shapes; not clickable, so clicks reach the plots underneath. */}
+            <Pane name="pixel-footprints" style={{ zIndex: 450 }}>
+              {fpCurrent && fpData && showFootprints && showResults && (
+                <GeoJSON
+                  key={`${footprints.plotId}|${footprints.granuleId}`}
+                  data={fpData}
+                  interactive={false}
+                  style={(f) => (f.properties?.shade_mask ? FOOTPRINT_SHADE_STYLE : FOOTPRINT_STYLE)}
+                />
+              )}
+            </Pane>
           </MapContainer>
+          {/* Chosen granule: what is shown, and how to get back */}
+          {selectedGranuleId && selectedPlotId != null && showResults && (
+            <Box sx={{
+              position: 'absolute', left: 8, bottom: 8, zIndex: 1000, maxWidth: 'calc(100% - 120px)',
+              bgcolor: 'rgba(255,255,255,0.9)', borderRadius: 1, px: 1, py: 0.5, boxShadow: 1,
+            }}>
+              <Typography variant="caption" sx={{ display: 'block', fontWeight: 600 }}>
+                {granuleWhen(granuleInfo?.[selectedGranuleId], selectedGranuleId)}
+                {granuleInfo?.[selectedGranuleId]?.sensor_name ? ` · ${granuleInfo[selectedGranuleId].sensor_name}` : ''}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                {!fpCurrent || footprints.loading ? 'Loading pixels…'
+                  : footprints.error ? `Pixels unavailable: ${footprints.error}`
+                  : `${footprints.data.pixel_count} pixel${footprints.data.pixel_count === 1 ? '' : 's'} · ${footprints.data.gsd} m${footprints.data.truncated ? ' (first 20,000)' : ''}`}
+                {' · click plot or Esc for all dates'}
+              </Typography>
+            </Box>
+          )}
           {picker && showResults && (
             <PlotPicker
               picker={picker}
@@ -599,6 +831,9 @@ function MapView({
               highlightRef={highlightRef}
               onPick={(plotId) => { setPicker(null); startTransition(() => onFeatureClick(plotId)); }}
               onClose={() => setPicker(null)}
+              granuleInfo={granuleInfo}
+              granulePreviewRef={granulePreviewRef}
+              onPickGranule={(gid) => { setPicker(null); onGranuleSelect?.(gid); }}
             />
           )}
           {/* Shown briefly when someone scrolls over the map without Ctrl/⌘ */}

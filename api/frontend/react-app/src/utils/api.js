@@ -3,6 +3,7 @@ import client from './client';
 import { parseParquetData } from './parquetUtils';
 import { SELECT_CONFIGS } from '../viewConfig';
 import { parseSensorKey } from './helpers';
+import { mergeLinkedQueryPages } from './linkedQueryExport';
 
 /**
  * POST /query — 3-stage linked plot/trait/granule query.
@@ -17,17 +18,46 @@ export async function fetchLinkedQuery(payload) {
 }
 
 /**
- * Fetch ALL matching results for a linked query (no limit/offset — used for downloads).
- * Strips limit/offset from the payload so the backend returns everything.
+ * POST /query/pixels — footprints of the pixels extracted for one plot on one
+ * granule, as gsd-wide squares (GeoJSON) built in the granule's projection.
  */
+export async function fetchPixelFootprints({ plotId, granuleId, schema = 'production' }) {
+  const payload = { plot_id: plotId, granule_id: granuleId };
+  if (schema !== 'production') payload.schema = schema;
+  const response = await client.post('/query/pixels', payload);
+  return typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+}
+
+/**
+ * Fetch ALL matching results for a linked query (used for downloads, spectra
+ * and algorithm runs).
+ *
+ * Fetched in pages of ALL_PAGE_SIZE plots and merged here: one response with
+ * every result can exceed Lambda's 6 MB response limit (e.g. SHIFT, 486 plots),
+ * which the API returns as a 500. Each page is an ordinary /query request.
+ * A granule that covers plots on several pages comes back once per page, each
+ * time with that page's plots and pixels; those copies are merged so the result
+ * matches what a single all-at-once response would have contained.
+ */
+const ALL_PAGE_SIZE = 100;
+const ALL_CONCURRENCY = 3;
+
 export async function fetchLinkedQueryAll(payload) {
   const { limit: _l, offset: _o, ...rest } = payload;
-  const response = await client.post('/query', { ...rest, limit: 100000, offset: 0 });
-  const raw = typeof response.data === 'string'
-    ? response.data
-    : JSON.stringify(response.data);
-  const sanitized = raw.replace(/:\s*NaN\b/g, ': null');
-  return JSON.parse(sanitized);
+  const first = await fetchLinkedQuery({ ...rest, limit: ALL_PAGE_SIZE, offset: 0 });
+  const total = first.total_plots ?? 0;
+  const offsets = [];
+  for (let off = ALL_PAGE_SIZE; off < total; off += ALL_PAGE_SIZE) offsets.push(off);
+
+  const pages = [first];
+  for (let i = 0; i < offsets.length; i += ALL_CONCURRENCY) {
+    const batch = offsets.slice(i, i + ALL_CONCURRENCY);
+    // eslint-disable-next-line no-await-in-loop
+    const results = await Promise.all(batch.map(off => fetchLinkedQuery({ ...rest, limit: ALL_PAGE_SIZE, offset: off })));
+    pages.push(...results);
+  }
+
+  return mergeLinkedQueryPages(pages);
 }
 
 /**

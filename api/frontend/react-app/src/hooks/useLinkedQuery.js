@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { fetchLinkedQuery, fetchLinkedQueryAll } from '../utils/api';
-import { toRanges, sensorKey } from '../utils/helpers';
+import { fetchLinkedQuery, fetchLinkedQueryAll, fetchPixelFootprints } from '../utils/api';
+import { pixelRangesBySensor, mergedDownloadRows } from '../utils/linkedQueryExport';
 import { useSchema } from '../context/SchemaContext';
 
 /**
@@ -93,6 +93,47 @@ export function useLinkedQuery() {
   const selectedGranules = useMemo(() => (selectedPlotId
     ? granules.filter(g => Array.isArray(g.plot_ids) && g.plot_ids.includes(selectedPlotId))
     : []), [granules, selectedPlotId]);
+
+  // -------------------------------------------------------------------------
+  // Selected granule of the selected plot: the map shows that granule's shape
+  // of the plot and the footprints of the pixels extracted from it.
+  // -------------------------------------------------------------------------
+  const [selectedGranuleId, setSelectedGranuleId] = useState(null);
+  // A newly selected plot seen on only one granule gets that granule right away,
+  // so its pixel footprints show without a second click.
+  useEffect(() => {
+    let only = null;
+    if (selectedPlotId != null) {
+      const ids = new Set((plots?.features || [])
+        .filter(ft => (ft.properties?.plot_id ?? ft.properties?.id) === selectedPlotId)
+        .flatMap(ft => ft.properties?.granule_ids || []));
+      if (ids.size === 1) [only] = ids;
+    }
+    setSelectedGranuleId(only);
+  }, [selectedPlotId, plots]);
+
+  // { plotId, granuleId, loading, error, data } for the selected granule.
+  const [footprints, setFootprints] = useState(null);
+  const footprintCache = useRef(new Map());
+  useEffect(() => { footprintCache.current = new Map(); }, [schema]);
+  useEffect(() => {
+    if (selectedPlotId == null || !selectedGranuleId) { setFootprints(null); return undefined; }
+    const key = `${schema}|${selectedPlotId}|${selectedGranuleId}`;
+    const base = { plotId: selectedPlotId, granuleId: selectedGranuleId };
+    const cached = footprintCache.current.get(key);
+    if (cached) { setFootprints({ ...base, loading: false, error: null, data: cached }); return undefined; }
+    let cancelled = false;
+    setFootprints({ ...base, loading: true, error: null, data: null });
+    fetchPixelFootprints({ plotId: selectedPlotId, granuleId: selectedGranuleId, schema })
+      .then((data) => {
+        footprintCache.current.set(key, data);
+        if (!cancelled) setFootprints({ ...base, loading: false, error: null, data });
+      })
+      .catch((err) => {
+        if (!cancelled) setFootprints({ ...base, loading: false, error: err?.response?.data?.error || err.message || 'Could not load pixels', data: null });
+      });
+    return () => { cancelled = true; };
+  }, [selectedPlotId, selectedGranuleId, schema]);
 
   // -------------------------------------------------------------------------
   // Build query payload
@@ -270,18 +311,7 @@ export function useLinkedQuery() {
       allGranulesCache.current = allGranules;
     }
 
-    const grouped = {};
-    for (const g of allGranules) {
-      const key = sensorKey(g.campaign_name, g.sensor_name, g.sensor_date);
-      if (!grouped[key]) grouped[key] = [];
-      if (Array.isArray(g.pixel_ids)) grouped[key].push(...g.pixel_ids);
-    }
-    const result = {};
-    for (const [key, ids] of Object.entries(grouped)) {
-      const sorted = [...new Set(ids)].sort((a, b) => a - b);
-      result[key] = toRanges(sorted);
-    }
-    return result;
+    return pixelRangesBySensor(allGranules);
   }, []);
 
   // -------------------------------------------------------------------------
@@ -309,35 +339,7 @@ export function useLinkedQuery() {
       allTraitsCache.current   = allT;
     }
 
-    // Build a lookup: plot_id → list of granules that overlap it
-    const plotGranules = {};
-    for (const g of allG) {
-      for (const pid of (g.plot_ids ?? [])) {
-        if (!plotGranules[pid]) plotGranules[pid] = [];
-        plotGranules[pid].push(g);
-      }
-    }
-
-    // One row per trait measurement; for each trait row join every overlapping granule
-    return allT.flatMap(t => {
-      const overlapping = plotGranules[t.plot_id] ?? [];
-      if (overlapping.length === 0) {
-        return [{ ...t }];
-      }
-      return overlapping.map(g => ({
-        ...t,
-        granule_id:             g.granule_id,
-        campaign_name:          g.campaign_name,
-        sensor_name:            g.sensor_name,
-        sensor_date:            g.sensor_date,
-        acquisition_date:       g.acquisition_date,
-        acquisition_start_time: g.acquisition_start_time,
-        cloudy_conditions:      g.cloudy_conditions,
-        cloud_type:             g.cloud_type,
-        pixel_ids:              Array.isArray(g.pixel_ids) ? g.pixel_ids.join(';') : '',
-        pixel_count:            Array.isArray(g.pixel_ids) ? g.pixel_ids.length : 0,
-      }));
-    });
+    return mergedDownloadRows(allG, allT);
   }, []);
 
   // -------------------------------------------------------------------------
@@ -377,6 +379,8 @@ export function useLinkedQuery() {
     // Selected plot
     selectedPlotId, setSelectedPlotId,
     selectedTraits, selectedGranules, selectedPlotName,
+    selectedGranuleId, setSelectedGranuleId,
+    footprints,
 
     // Map
     mapData,
