@@ -151,13 +151,12 @@ intersection. Accepted geometry types are **Point** and **Polygon**.
     "plot_name": "PLOT_001",
     "campaign_name": "SHIFT",
     "site_id": "ID",
-    "plot_method": "Plot",
+    "plot_method": "plot",
     "granule_id": "ang20230601t180000",
     "extraction_method": "internal centroids",
-    "delineation_method": "in Field",
+    "delineation_method": "in field",
     "shape_aligned_to_granule": true,
     "polygon_confidence": "high"
-
   }
 }
 ```
@@ -429,7 +428,7 @@ single report — the pipeline does not stop at the first failing file.
 | Polygons topologically valid | Checked via Shapely. `make_valid` is attempted before failing |
 | Polygon area > 0 | Degenerate zero-area polygons rejected |
 | Required properties present | All required properties must be non-null |
-| Enum property values valid | `campagin_name`,`extraction_method`, `delineation_method`, `plot_method`,`polygon_confidence` |
+| Enum property values valid | `campaign_name`, `extraction_method`, `delineation_method`, `plot_method`, `polygon_confidence` |
 | `granule_id` resolves | Must exist in this bundle or in production `granule` |
 | `(campaign_name, plot_name, granule_id)` unique within file | No two features in this submission may share the same plot-granule intersection |
 | `(campaign_name, plot_name, granule_id)` unique in database | Must not already exist in production `plot_raster_intersect` |
