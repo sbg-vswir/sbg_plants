@@ -1,0 +1,4 @@
+# The rejection Lambda has no requirements file: its image is the AWS Lambda
+# python:3.11 base (which bundles boto3) plus an unpinned psycopg2-binary.
+boto3==1.34.0
+psycopg2-binary==2.9.9
