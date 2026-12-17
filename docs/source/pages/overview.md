@@ -45,7 +45,7 @@ The development of the VSWIR-PLANTS database is led by a core team from the Jet 
 NASA Goddard Space Flight Center (GSFC), with contributions from data providers including NSF's NEON, DOE, RMBL, and
 EnSpec. If you would like to be a data provider, use the {doc}`request form <contribute/request>`.
 
-The project is funded by the NASA Headquarters Terrestrial Ecology program.
+The project is funded by the NASA Earth Science Division's Terrestrial Ecology Research Area within the Biosphere Program.
 
 ```{image} ../_static/overview/plants_team.jpg
 :alt: The VSWIR-PLANTS core team
