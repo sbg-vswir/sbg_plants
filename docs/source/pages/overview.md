@@ -11,13 +11,13 @@ The community has called for this shared structure. At the 2024 SBG Team Meeting
 vegetation community identified these needs:
 
 - Curated datasets for comparisons and evaluations
-- Standardized, traceable data products with clear uncertainty reporting
+- Standardized, traceable, benchmark datasets with clear uncertainty reporting
 - Data tools, cloud computing and clear protocols before launch
 
-VSWIR-PLANTS was developed as a response to these needs, to provide that structure before launch. It is
+VSWIR-PLANTS was developed as a response to these needs, to provide that structure for the VSWIR terrestrial vegetation community. It is
 an open-source PostgreSQL/PostGIS database that brings multiple airborne imaging spectroscopy campaigns into one curated, standardized
 collection. Users can query the full collection to train broadly applicable models, or narrow it to a
-single site, sensor or vegetation type, through the web app or the API.
+single site, sensor, vegetation type, or based on other parameters of interest through the web app or the API.
 
 ```{image} ../_static/overview/vswir_plants_aggregator.svg
 :alt: Airborne and field campaigns, with differing methods, formats and sensors, brought into one VSWIR PLANTS database
@@ -41,11 +41,11 @@ single site, sensor or vegetation type, through the web app or the API.
 
 ## PLANTS team
 
-VSWIR-PLANTS is a collaboration, led by a core team, between the Jet Propulsion Laboratory (JPL) and
-NASA Goddard Space Flight Center, with contributions from data providers including RMBL, NEON and
+The development of the VSWIR-PLANTS database is led by a core team from the Jet Propulsion Laboratory (JPL) and
+NASA Goddard Space Flight Center (GSFC), with contributions from data providers including NSF's NEON, DOE, RMBL, and
 EnSpec. If you would like to be a data provider, use the {doc}`request form <contribute/request>`.
 
-The project is funded by the NASA Headquarters Terrestrial Ecology program.
+The project is funded by the NASA Earth Science Division's Terrestrial Ecology Research Area within the Biosphere Program.
 
 ```{image} ../_static/overview/plants_team.jpg
 :alt: The VSWIR-PLANTS core team
