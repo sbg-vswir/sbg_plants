@@ -25,6 +25,8 @@ import logging
 import io
 import base64
 import concurrent.futures
+import json
+import time
 import shapely.geometry
 import shapely.wkt
 
@@ -396,13 +398,31 @@ def _fetch_citations(plot_ids, trait_filters, granule_filters, schema: str):
         doi_source = (f'(SELECT {doi_cols} FROM "{schema}".doi '
                       f'UNION ALL SELECT {doi_cols} FROM vswir_plants.doi)')
 
+    # Each DOI row is a rule whose check depends on its role. Rather than one
+    # pass over the DOI rows running a per-row EXISTS (which Postgres re-ran for
+    # every DOI: ~30 s on East River 2018 in staging), each role is matched with
+    # its own plain join, and the results are combined.
+    #
+    # Sensors used come from each plot's granule_ids in plot_shape_view (one
+    # entry per plot+granule) with an indexed check that the pair has pixels,
+    # instead of scanning every pixel: same answer, far fewer rows.
+    # (The API's DB user can read the views, not plot_raster_intersect itself.)
+    intersect_fragment = pixel_fragment.replace("px.plot_id", "psv.plot_id")
+    match_cols = ("d.campaign_name, d.doi, d.citation_text, d.role, d.sensor_name, "
+                "d.plot_method, d.trait, d.trait_method, d.site_ids")
     sql = f"""
         {cte_sql},
         sensors_used AS (
             SELECT DISTINCT fg.campaign_name, fg.sensor_name
-            FROM filtered_granules fg
-            JOIN "{schema}".pixel px ON px.granule_id = fg.granule_id
-            WHERE {pixel_fragment}
+            FROM (
+                SELECT DISTINCT psv.plot_id, unnest(psv.granule_ids) AS granule_id
+                FROM "{schema}".plot_shape_view psv
+                WHERE {intersect_fragment}
+            ) pg
+            JOIN filtered_granules fg ON fg.granule_id = pg.granule_id
+            WHERE EXISTS (
+                SELECT 1 FROM "{schema}".pixel px
+                WHERE px.plot_id = pg.plot_id AND px.granule_id = pg.granule_id)
         ),
         plots_used AS (
             SELECT DISTINCT campaign_name, plot_method, site_id
@@ -414,42 +434,72 @@ def _fetch_citations(plot_ids, trait_filters, granule_filters, schema: str):
             FROM "{schema}".trait_view
             WHERE {trait_fragment}
               AND trait IS NOT NULL  -- trait_view LEFT JOINs leaf_traits
+        ),
+        dois AS (
+            SELECT * FROM {doi_source} d
+            WHERE d.campaign_name::text IN (SELECT campaign_name::text FROM plots_used)
+        ),
+        matched AS (
+            -- a granule of that sensor is in the results
+            SELECT {match_cols} FROM dois d
+            JOIN sensors_used s
+              ON s.campaign_name::text = d.campaign_name::text
+             AND (d.sensor_name IS NULL OR s.sensor_name = d.sensor_name)
+            WHERE d.role IN ('radiance_dataset', 'pixel_shade_mask')
+            UNION ALL
+            -- a plot from one of its site_ids
+            SELECT {match_cols} FROM dois d
+            JOIN plots_used p
+              ON p.campaign_name::text = d.campaign_name::text
+             AND (d.site_ids IS NULL OR p.site_id = ANY(d.site_ids))
+            WHERE d.role IN ('plot_information', 'plot_shapes')
+            UNION ALL
+            -- a plot with that plot_method
+            SELECT {match_cols} FROM dois d
+            JOIN plots_used p
+              ON p.campaign_name::text = d.campaign_name::text
+             AND (d.plot_method IS NULL OR p.plot_method = d.plot_method)
+            WHERE d.role = 'plot_method'
+            UNION ALL
+            -- that (trait, method)
+            SELECT {match_cols} FROM dois d
+            JOIN traits_used t
+              ON t.campaign_name::text = d.campaign_name::text
+             AND t.trait = d.trait AND t.method = d.trait_method
+            WHERE d.role = 'trait_method'
+            UNION ALL
+            -- that trait (and method, if set)
+            SELECT {match_cols} FROM dois d
+            JOIN traits_used t
+              ON t.campaign_name::text = d.campaign_name::text
+             AND t.trait = d.trait
+             AND (d.trait_method IS NULL OR t.method = d.trait_method)
+            WHERE d.role = 'trait_data'
+            UNION ALL
+            -- any other role: the campaign has plots in the results
+            SELECT {match_cols} FROM dois d
+            WHERE d.role IS NULL
+               OR d.role NOT IN ('radiance_dataset', 'pixel_shade_mask', 'plot_information',
+                                 'plot_shapes', 'plot_method', 'trait_method', 'trait_data')
         )
         SELECT DISTINCT d.campaign_name::text, d.doi, d.citation_text, d.role::text,
                d.sensor_name::text, d.plot_method::text, d.trait::text, d.trait_method::text,
                d.site_ids
-        FROM {doi_source} d
-        WHERE d.campaign_name::text IN (SELECT campaign_name::text FROM plots_used)
-          AND CASE
-            WHEN d.role IN ('radiance_dataset', 'pixel_shade_mask') THEN EXISTS (
-                SELECT 1 FROM sensors_used s
-                WHERE s.campaign_name::text = d.campaign_name::text
-                  AND (d.sensor_name IS NULL OR s.sensor_name = d.sensor_name))
-            WHEN d.role IN ('plot_information', 'plot_shapes') THEN EXISTS (
-                SELECT 1 FROM plots_used p
-                WHERE p.campaign_name::text = d.campaign_name::text
-                  AND (d.site_ids IS NULL OR p.site_id = ANY(d.site_ids)))
-            WHEN d.role = 'plot_method' THEN EXISTS (
-                SELECT 1 FROM plots_used p
-                WHERE p.campaign_name::text = d.campaign_name::text
-                  AND (d.plot_method IS NULL OR p.plot_method = d.plot_method))
-            WHEN d.role = 'trait_method' THEN EXISTS (
-                SELECT 1 FROM traits_used t
-                WHERE t.campaign_name::text = d.campaign_name::text
-                  AND t.trait = d.trait AND t.method = d.trait_method)
-            WHEN d.role = 'trait_data' THEN EXISTS (
-                SELECT 1 FROM traits_used t
-                WHERE t.campaign_name::text = d.campaign_name::text AND t.trait = d.trait
-                  AND (d.trait_method IS NULL OR t.method = d.trait_method))
-            ELSE TRUE
-          END
+        FROM matched d
         ORDER BY 1, 4, 2
     """
-    # placeholder order: granule CTE, pixel fragment, plots_used, traits_used
+    # placeholder order: granule CTE, sensors_used (intersect fragment), plots_used, traits_used
     params = list(granule_params) + plot_params + list(trait_params)
     logger.debug("Citations SQL: %s", sql)
 
     with get_connection() as conn:
+        # Planner hint, this transaction only: the trait_view lookup is
+        # misestimated (~1 row instead of thousands), so Postgres picks a
+        # nested loop that took ~30 s on East River 2018 in staging. Without
+        # nested loops the same query returns the same rows in ~0.2 s.
+        # Remove once trait_view's row estimates are fixed.
+        with conn.cursor() as cur:
+            cur.execute("SET LOCAL enable_nestloop = off")
         df = pd.read_sql(sql, conn, params=params)
 
     return [
@@ -461,6 +511,15 @@ def _fetch_citations(plot_ids, trait_filters, granule_filters, schema: str):
 # ---------------------------------------------------------------------------
 # Public entry point
 # ---------------------------------------------------------------------------
+
+def _timed(name, timings, fn, *args):
+    """Run fn(*args), recording its wall time in seconds under timings[name]."""
+    t0 = time.perf_counter()
+    try:
+        return fn(*args)
+    finally:
+        timings[name] = round(time.perf_counter() - t0, 2)
+
 
 def run_linked_query(body: dict, schema: str = "vswir_plants") -> dict:
     """
@@ -482,14 +541,19 @@ def run_linked_query(body: dict, schema: str = "vswir_plants") -> dict:
     limit           = int(body.get("limit", 100))
     offset          = int(body.get("offset", 0))
 
+    timings = {}
+    t_start = time.perf_counter()
+
     # Stage 1 — spatial filter
+    t0 = time.perf_counter()
     with get_connection() as conn:
         all_plot_ids = _stage1_plot_ids(geojson, campaign_name, conn, schema, plot_name=plot_name)
+    timings["stage1_plots"] = round(time.perf_counter() - t0, 2)
 
     if trait_filters and granule_filters:
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-            tf = pool.submit(_plot_ids_with_traits,   all_plot_ids, trait_filters,   schema)
-            gf = pool.submit(_plot_ids_with_granules, all_plot_ids, granule_filters, schema)
+            tf = pool.submit(_timed, "filter_traits", timings, _plot_ids_with_traits,   all_plot_ids, trait_filters,   schema)
+            gf = pool.submit(_timed, "filter_granules", timings, _plot_ids_with_granules, all_plot_ids, granule_filters, schema)
             trait_plot_ids   = set(tf.result())
             granule_plot_ids = set(gf.result())
         all_plot_ids = [p for p in all_plot_ids if p in trait_plot_ids and p in granule_plot_ids]
@@ -521,11 +585,11 @@ def run_linked_query(body: dict, schema: str = "vswir_plants") -> dict:
     # Citations depend on the full result set, not the page, so they're only
     # computed on the first page and the frontend keeps them while paging.
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        trait_count_future    = pool.submit(_count_traits, all_plot_ids, trait_filters, schema)
-        granule_pixel_future  = pool.submit(_count_granules_and_pixels, all_plot_ids, granule_filters, schema)
-        csv_rows_future       = pool.submit(_total_csv_rows, all_plot_ids, trait_filters, granule_filters, schema)
+        trait_count_future    = pool.submit(_timed, "count_traits", timings, _count_traits, all_plot_ids, trait_filters, schema)
+        granule_pixel_future  = pool.submit(_timed, "count_granules", timings, _count_granules_and_pixels, all_plot_ids, granule_filters, schema)
+        csv_rows_future       = pool.submit(_timed, "count_csv_rows", timings, _total_csv_rows, all_plot_ids, trait_filters, granule_filters, schema)
         citations_future      = (
-            pool.submit(_fetch_citations, all_plot_ids, trait_filters, granule_filters, schema)
+            pool.submit(_timed, "citations", timings, _fetch_citations, all_plot_ids, trait_filters, granule_filters, schema)
             if offset == 0 else None
         )
         total_traits   = trait_count_future.result()
@@ -539,9 +603,9 @@ def run_linked_query(body: dict, schema: str = "vswir_plants") -> dict:
 
     # Stage 4 — parallel data queries for the page
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        plots_future    = pool.submit(_fetch_plots,    plot_ids_page, fmt,             schema)
-        traits_future   = pool.submit(_fetch_traits,   plot_ids_page, trait_filters,   schema)
-        granules_future = pool.submit(_fetch_granules, plot_ids_page, granule_filters, schema)
+        plots_future    = pool.submit(_timed, "page_plots", timings, _fetch_plots,    plot_ids_page, fmt,             schema)
+        traits_future   = pool.submit(_timed, "page_traits", timings, _fetch_traits,   plot_ids_page, trait_filters,   schema)
+        granules_future = pool.submit(_timed, "page_granules", timings, _fetch_granules, plot_ids_page, granule_filters, schema)
         plots_payload = plots_future.result()
         page_traits   = traits_future.result()
         page_granules = granules_future.result()
@@ -549,6 +613,14 @@ def run_linked_query(body: dict, schema: str = "vswir_plants") -> dict:
     logger.debug(
         "Linked query (%s): %d plots total (%d traits, %d granules, %d pixels, %d csv rows), page %d-%d",
         schema, total_plots, total_traits, total_granules, total_pixel_count, total_csv_rows, offset, offset + limit,
+    )
+
+    timings["total"] = round(time.perf_counter() - t_start, 2)
+    # WARNING level so it shows in CloudWatch (the handler logger is set to WARNING).
+    logger.warning(
+        "linked_query_timing %s",
+        json.dumps({"schema": schema, "campaign": campaign_name, "plots": total_plots,
+                    "limit": limit, "offset": offset, "seconds": timings}),
     )
 
     response = {

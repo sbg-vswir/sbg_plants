@@ -61,17 +61,19 @@ LEFT JOIN vswir_plants.leaf_traits lt
 -- Row count equals the length of the plot_shape table.
 
 CREATE VIEW vswir_plants.plot_shape_view AS
-SELECT DISTINCT ON (p.plot_id, ps.plot_shape_id)
-    p.plot_id,
-    p.plot_name,
-    p.campaign_name,
-    p.site_id,
-    p.plot_method,
-    ps.plot_shape_id,
-    ps.geom
-FROM vswir_plants.plot p
-JOIN vswir_plants.plot_raster_intersect pri ON pri.plot_id = p.plot_id
-JOIN vswir_plants.plot_shape ps ON ps.plot_shape_id = pri.plot_shape_id;
+WITH shape_granules AS (
+    SELECT plot_id, plot_shape_id,
+           array_agg(granule_id ORDER BY granule_id) AS granule_ids
+    FROM vswir_plants.plot_raster_intersect
+    GROUP BY plot_id, plot_shape_id
+)
+SELECT
+    p.plot_id, p.plot_name, p.campaign_name, p.site_id, p.plot_method,
+    ps.plot_shape_id, ps.geom,
+    sg.granule_ids
+FROM shape_granules sg
+JOIN vswir_plants.plot p        ON p.plot_id = sg.plot_id
+JOIN vswir_plants.plot_shape ps ON ps.plot_shape_id = sg.plot_shape_id;
 
 -- ── granule_view ──────────────────────────────────────────────────────────────
 -- One row per granule. Raw granule table columns only — no pixel aggregation.

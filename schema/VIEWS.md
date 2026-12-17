@@ -63,17 +63,17 @@ once with NULL trait columns. Row count is between `sample` count (1,262) and
 
 ## 2. `plot_shape_view`
 
-**Purpose:** Exposes plot identity and geometry. `DISTINCT` collapses
-the fan-out from `plot_raster_intersect` back to one row per `(plot, shape)`.
+**Purpose:** Exposes plot identity and geometry, plus which granules each shape
+was delineated on. `plot_raster_intersect` is grouped by `(plot, shape)` first, so
+the view has one row per `(plot, shape)` with that shape's granules in `granule_ids`.
 
 **Anchor table:** `plot`
 
 **Join chain:**
 ```
-plot
-  JOIN plot_raster_intersect ON plot_id
+plot_raster_intersect GROUP BY (plot_id, plot_shape_id) → granule_ids
+  JOIN plot ON plot_id
   JOIN plot_shape ON plot_shape_id
-DISTINCT ON (plot_id, plot_shape_id)
 ```
 
 **Row count:** One row per `(plot, shape)` — length of `plot_shape` table.
@@ -89,6 +89,7 @@ DISTINCT ON (plot_id, plot_shape_id)
 | `plot_method` | `plot` | |
 | `plot_shape_id` | `plot_shape` | |
 | `geom` | `plot_shape` | Geometry (polygon or point) |
+| `granule_ids` | `plot_raster_intersect` | Granules this shape was delineated on, sorted. Usually one; more when a shape is reused across granules |
 
 **Note on performance:** At current scale (~100 granules, ~2,074 `plot_raster_intersect`
 rows) this view is fast as a regular view. If `plot_raster_intersect` grows significantly

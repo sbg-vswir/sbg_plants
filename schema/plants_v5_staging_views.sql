@@ -130,21 +130,23 @@ LEFT JOIN vswir_plants_staging.leaf_traits lt
 -- Intersects and shapes are always new in a batch; the plot may be in production.
 
 CREATE VIEW vswir_plants_staging.plot_shape_view AS
+WITH shape_granules AS (
+    SELECT plot_id, plot_shape_id, batch_id,
+           array_agg(granule_id ORDER BY granule_id) AS granule_ids
+    FROM vswir_plants_staging.plot_raster_intersect
+    GROUP BY plot_id, plot_shape_id, batch_id
+)
 SELECT DISTINCT ON (p.plot_id, ps.plot_shape_id)
-    p.plot_id,
-    p.plot_name,
-    p.campaign_name,
-    p.site_id,
-    p.plot_method,
-    ps.plot_shape_id,
-    ps.geom
-FROM vswir_plants_staging.plot_raster_intersect pri
+    p.plot_id, p.plot_name, p.campaign_name, p.site_id, p.plot_method,
+    ps.plot_shape_id, ps.geom,
+    sg.granule_ids
+FROM shape_granules sg
 JOIN vswir_plants_staging.all_plot p
-    ON p.plot_id = pri.plot_id
-    AND (p.batch_id IS NULL OR p.batch_id = pri.batch_id)
+    ON p.plot_id = sg.plot_id
+    AND (p.batch_id IS NULL OR p.batch_id = sg.batch_id)
 JOIN vswir_plants_staging.plot_shape ps
-    ON ps.plot_shape_id = pri.plot_shape_id
-    AND ps.batch_id = pri.batch_id;
+    ON ps.plot_shape_id = sg.plot_shape_id
+    AND ps.batch_id = sg.batch_id;
 
 -- ── granule_view ──────────────────────────────────────────────────────────────
 -- Staged granules, plus production granules that staged pixels point at
